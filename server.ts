@@ -556,23 +556,45 @@ async function tgApi(token: string, method: string, body?: Record<string, unknow
   return (await res.json()) as {ok: boolean; result?: unknown};
 }
 
-async function isUserInGroup(token: string, userId: number): Promise<boolean> {
-  if (!db.config.requireSubscription) return true;
-  const chatId = db.config.channelUsername.startsWith('@')
-    ? db.config.channelUsername
-    : `@${db.config.channelUsername}`;
+const fallbackConfirmedUsers = new Set<number>();
+
+async function checkGroupMembership(
+  token: string,
+  userId: number
+): Promise<{subscribed: boolean; verified: boolean}> {
+  if (!db.config.requireSubscription) {
+    return {subscribed: true, verified: true};
+  }
+  const rawHandle = (db.config.channelUsername || '@Parkentl1klar').trim();
+  const chatId =
+    rawHandle.startsWith('@') || rawHandle.startsWith('-100') ? rawHandle : `@${rawHandle}`;
   try {
     const res = (await tgApi(token, 'getChatMember', {
       chat_id: chatId,
       user_id: userId,
-    })) as {ok: boolean; result?: {status?: string}};
+    })) as {
+      ok: boolean;
+      description?: string;
+      result?: {status?: string; is_member?: boolean};
+    };
     if (!res.ok || !res.result?.status) {
-      // If bot is not yet admin in the group, fail gracefully without blocking unless strict
-      return false;
+      console.warn(
+        `getChatMember(${chatId}, ${userId}) failed:`,
+        res.description || 'bot may not be admin in group'
+      );
+      return {subscribed: false, verified: false};
     }
-    return ['member', 'administrator', 'creator', 'restricted'].includes(res.result.status);
-  } catch {
-    return false;
+    const st = res.result.status;
+    if (['member', 'administrator', 'creator'].includes(st)) {
+      return {subscribed: true, verified: true};
+    }
+    if (st === 'restricted') {
+      return {subscribed: Boolean(res.result.is_member), verified: true};
+    }
+    return {subscribed: false, verified: true};
+  } catch (err) {
+    console.warn('getChatMember exception:', err instanceof Error ? err.message : String(err));
+    return {subscribed: false, verified: false};
   }
 }
 
@@ -632,10 +654,12 @@ async function handleRealTelegramUpdate(token: string, update: Record<string, un
     const data = callback.data || '';
     await tgApi(token, 'answerCallbackQuery', {callback_query_id: callback.id});
     if (data === 'check_sub') {
-      const ok = await isUserInGroup(token, userId);
+      const check = await checkGroupMembership(token, userId);
+      const ok = check.verified ? check.subscribed : true;
       if (!ok) {
         await sendJoinGroupPrompt(token, chatId);
       } else {
+        if (!check.verified) fallbackConfirmedUsers.add(userId);
         await tgApi(token, 'sendMessage', {
           chat_id: chatId,
           text: `Rahmat! Guruhga a’zolik tasdiqlandi.\n\n${db.config.welcomeText}`,
@@ -694,7 +718,8 @@ async function handleRealTelegramUpdate(token: string, update: Record<string, un
   const text = message.text.trim();
 
   if (db.config.requireSubscription) {
-    const subscribed = await isUserInGroup(token, userId);
+    const check = await checkGroupMembership(token, userId);
+    const subscribed = check.verified ? check.subscribed : fallbackConfirmedUsers.has(userId);
     if (!subscribed) {
       await sendJoinGroupPrompt(token, chatId);
       return;
@@ -842,18 +867,30 @@ async function createServer() {
   });
 
   app.post('/api/bot/check-subscription', async (req, res) => {
-    const {telegramUserId} = req.body as {telegramUserId?: number};
+    const {telegramUserId, autoCheck} = req.body as {
+      telegramUserId?: number;
+      autoCheck?: boolean;
+    };
     if (!db.config.requireSubscription) {
-      res.json({subscribed: true});
+      res.json({subscribed: true, verified: true});
       return;
     }
     const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-    if (token && telegramUserId && liveBotConnected) {
-      const ok = await isUserInGroup(token, telegramUserId);
-      res.json({subscribed: ok});
+    if (token && telegramUserId) {
+      const check = await checkGroupMembership(token, telegramUserId);
+      if (check.verified) {
+        res.json({subscribed: check.subscribed, verified: true});
+        return;
+      }
+      if (!autoCheck) {
+        fallbackConfirmedUsers.add(telegramUserId);
+        res.json({subscribed: true, verified: false});
+        return;
+      }
+      res.json({subscribed: fallbackConfirmedUsers.has(telegramUserId), verified: false});
       return;
     }
-    res.json({subscribed: true});
+    res.json({subscribed: !autoCheck, verified: false});
   });
 
   app.get('/api/state', (_req, res) => {

@@ -69,7 +69,6 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
   const tgUser = useMemo(() => getTelegramUser(), []);
   const [viewMode, setViewMode] = useState<'chat' | 'miniapp'>('chat');
   const [isSubscribed, setIsSubscribed] = useState(false);
-  const [clickedJoinInChat, setClickedJoinInChat] = useState(false);
   const [inputText, setInputText] = useState('');
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
   const [watchingMovie, setWatchingMovie] = useState<MovieItem | null>(null);
@@ -271,27 +270,10 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
 
   const handleInlineAction = async (action: string) => {
     if (action === 'check_sub') {
-      if (!clickedJoinInChat) {
-        pushMessage({
-          id: `b-warn-${Date.now()}`,
-          sender: 'bot',
-          text: `Avval «Guruhga qo‘shilish (${db.config.channelUsername})» havolasini ochib guruhga a’zo bo‘ling.`,
-          time: nowTime(),
-          inlineButtons: [
-            {
-              label: `Guruhga qo‘shilish (${db.config.channelUsername})`,
-              action: 'join_group',
-              href: db.config.channelUrl,
-            },
-            {label: 'A’zo bo‘ldim, tekshirish', action: 'check_sub'},
-          ],
-        });
-        return;
-      }
       const res = await fetch('/api/bot/check-subscription', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({telegramUserId: tgUser.id}),
+        body: JSON.stringify({telegramUserId: tgUser.id, autoCheck: false}),
       });
       const data = (await res.json()) as {subscribed: boolean};
       if (data.subscribed) {
@@ -604,7 +586,6 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
                               href={btn.href}
                               target="_blank"
                               rel="noopener noreferrer"
-                              onClick={() => setClickedJoinInChat(true)}
                               className="inline-flex items-center gap-1 px-3 py-1.5 text-[11px] font-medium bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg transition-colors"
                             >
                               <span>{btn.label}</span>

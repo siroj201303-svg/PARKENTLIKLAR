@@ -87,7 +87,6 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
   const [hasInteracted, setHasInteracted] = useState(false);
 
   // Group subscription gate state
-  const [clickedJoinLink, setClickedJoinLink] = useState(false);
   const [checkingSub, setCheckingSub] = useState(false);
   const [subError, setSubError] = useState<string | null>(null);
 
@@ -158,6 +157,33 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
     };
   }, []);
 
+  // Automatically let already-subscribed Telegram group members straight into the app
+  useEffect(() => {
+    if (!db.config.requireSubscription || isSubscribed || !tgUser.id || tgUser.id === 77001122) {
+      return;
+    }
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch('/api/bot/check-subscription', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({telegramUserId: tgUser.id, autoCheck: true}),
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as {subscribed: boolean};
+        if (!cancelled && data.subscribed) {
+          onVerifiedSubscription();
+        }
+      } catch {
+        // Ignore network errors during background auto-check
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [db.config.requireSubscription, isSubscribed, onVerifiedSubscription, tgUser.id]);
+
   const handleFirstInteraction = () => {
     if (!hasInteracted) {
       setHasInteracted(true);
@@ -194,16 +220,12 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
   const handleVerifyMembership = async () => {
     setHasInteracted(true);
     setSubError(null);
-    if (!clickedJoinLink) {
-      setSubError(`Avval «Guruhga qo‘shilish» tugmasini bosib ${db.config.channelUsername} guruhiga kiring.`);
-      return;
-    }
     setCheckingSub(true);
     try {
       const res = await fetch('/api/bot/check-subscription', {
         method: 'POST',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({telegramUserId: tgUser.id}),
+        body: JSON.stringify({telegramUserId: tgUser.id, autoCheck: false}),
       });
       const data = (await res.json()) as {subscribed: boolean};
       if (data.subscribed) {
@@ -502,9 +524,17 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
                 href={db.config.channelUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => {
-                  setClickedJoinLink(true);
+                onClick={(e) => {
                   setSubError(null);
+                  const tgWebApp = (
+                    window as unknown as {
+                      Telegram?: {WebApp?: {openTelegramLink?: (url: string) => void}};
+                    }
+                  ).Telegram?.WebApp;
+                  if (tgWebApp?.openTelegramLink) {
+                    e.preventDefault();
+                    tgWebApp.openTelegramLink(db.config.channelUrl);
+                  }
                 }}
                 className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-xl flex items-center justify-center gap-2 transition-colors"
               >
