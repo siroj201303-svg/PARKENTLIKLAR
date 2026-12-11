@@ -30,6 +30,7 @@ import {getTelegramUser} from '../utils/telegramAuth';
 import {downloadWallpaperPng} from '../utils/wallpaperCanvas';
 import {MediaPoster} from './MediaPoster';
 import {MoviePlayerModal} from './MoviePlayerModal';
+import {NewYearScene} from './NewYearScene';
 import {RoadSignSvg} from './RoadSignSvg';
 import {TelegramMiniApp} from './TelegramMiniApp';
 import {WallpaperPreview} from './WallpaperPreview';
@@ -50,6 +51,7 @@ interface ChatMessage {
   wallpaper?: WallpaperItem;
   tracks?: TrackItem[];
   pravaIdx?: number;
+  showNewYearScene?: boolean;
   inlineButtons?: Array<{label: string; action: string; href?: string}>;
 }
 
@@ -92,6 +94,7 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
           sender: 'bot',
           text: `Salom, ${tgUser.firstName}! Telegram akkauntingiz orqali avtomatik kirdingiz.\n\nBotdan foydalanish uchun avval rasmiy guruhimizga qo‘shiling: ${db.config.channelUsername}`,
           time: nowTime(),
+          showNewYearScene: true,
           inlineButtons: [
             {
               label: `Guruhga qo‘shilish (${db.config.channelUsername})`,
@@ -125,6 +128,7 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
         sender: 'bot',
         text: db.config.welcomeText,
         time: nowTime(),
+        showNewYearScene: true,
         inlineButtons: buttons,
       },
     ];
@@ -507,6 +511,12 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
                       }`}
                     >
                       <p className="whitespace-pre-line">{msg.text}</p>
+
+                      {msg.showNewYearScene && (
+                        <div className="mt-2.5 rounded-xl overflow-hidden border border-stone-800">
+                          <NewYearScene variant="compact" />
+                        </div>
+                      )}
 
                       {msg.movie && (
                         <div className="mt-2.5 pt-2.5 border-t border-stone-800 flex gap-3">

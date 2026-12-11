@@ -3,7 +3,9 @@ import {BookOpen, X} from 'lucide-react';
 import {BotCodeExport} from './components/BotCodeExport';
 import {CatalogManager} from './components/CatalogManager';
 import {MoviePlayerModal} from './components/MoviePlayerModal';
+import {NewYearScene} from './components/NewYearScene';
 import {OrdersConsole} from './components/OrdersConsole';
+import {SnowfallOverlay} from './components/SnowfallOverlay';
 import {TelegramMiniApp} from './components/TelegramMiniApp';
 import {TelegramSimulator} from './components/TelegramSimulator';
 import {TopBar, type AppView} from './components/TopBar';
@@ -97,7 +99,8 @@ export default function App() {
       );
     }
     return (
-      <div className="h-screen w-full bg-stone-950 overflow-hidden">
+      <div className="h-screen w-full bg-stone-950 overflow-hidden relative">
+        <SnowfallOverlay theme="dark" />
         <TelegramMiniApp
           db={db}
           isSubscribed={miniAppSubscribed}
@@ -145,7 +148,8 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900">
+    <div className="min-h-screen flex flex-col bg-stone-50 text-stone-900 relative">
+      <SnowfallOverlay theme="mixed" />
       <TopBar
         activeView={activeView}
         onNavigate={setActiveView}
@@ -210,6 +214,11 @@ export default function App() {
           </>
         )}
       </main>
+      <footer className="max-w-[1440px] w-full mx-auto px-4 sm:px-8 pb-6">
+        <div className="rounded-2xl overflow-hidden border border-stone-200 bg-stone-950">
+          <NewYearScene variant="compact" />
+        </div>
+      </footer>
     </div>
   );
 }

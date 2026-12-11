@@ -38,3 +38,34 @@
 .bot-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(148, 163, 184, 0.55);
 }
+
+@keyframes nyTwinkle {
+  0%, 100% { opacity: 0.95; }
+  50% { opacity: 0.42; }
+}
+
+@keyframes nyBob {
+  0%, 100% { transform: translate(274px, 62px); }
+  50% { transform: translate(274px, 59px); }
+}
+
+.ny-twinkle {
+  animation: nyTwinkle 3.2s ease-in-out infinite;
+}
+
+.ny-twinkle-fast {
+  animation: nyTwinkle 1.8s ease-in-out infinite;
+}
+
+.ny-bob {
+  animation: nyBob 3.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-twinkle,
+  .ny-twinkle-fast,
+  .ny-bob {
+    animation: none;
+  }
+}
+

@@ -17,7 +17,6 @@ import {
   ShieldCheck,
   ShoppingBag,
   Sparkles,
-  Users,
   Utensils,
   Volume2,
   VolumeX,
@@ -42,6 +41,7 @@ import {formatSom} from '../utils/formatters';
 import {getTelegramUser} from '../utils/telegramAuth';
 import {downloadWallpaperPng} from '../utils/wallpaperCanvas';
 import {MediaPoster} from './MediaPoster';
+import {NewYearScene} from './NewYearScene';
 import {RoadSignSvg} from './RoadSignSvg';
 import {WallpaperPreview} from './WallpaperPreview';
 
@@ -514,68 +514,68 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
 
       {/* Mandatory Group Subscription Gate (https://t.me/Parkentl1klar) */}
       {mustJoin ? (
-        <div className="relative z-10 flex-1 flex items-center justify-center p-5">
+        <div className="relative z-10 flex-1 flex items-center justify-center p-5 overflow-y-auto">
           <div
-            className={`w-full max-w-sm p-5 rounded-2xl border space-y-4 ${
+            className={`w-full max-w-sm rounded-2xl border overflow-hidden ${
               isKreativ ? 'bg-stone-900 border-stone-800' : 'bg-white border-stone-200'
             }`}
           >
-            <div className="w-11 h-11 rounded-xl bg-emerald-700/15 text-emerald-500 flex items-center justify-center">
-              <Users className="w-5 h-5" />
-            </div>
-            <div>
-              <p className="text-[11px] font-mono text-emerald-500">
-                Telegram akkaunt: {tgUser.firstName}
-              </p>
-              <h3 className="font-display text-lg font-bold mt-1">
-                Avval guruhga qo‘shiling
-              </h3>
-              <p className={`text-xs mt-1.5 leading-relaxed ${mutedText}`}>
-                Bot xizmatlaridan foydalanish uchun Google akkaunt talab qilinmaydi — faqat rasmiy Telegram guruhimizga a’zo bo‘lish kifoya.
-              </p>
-            </div>
-
-            {subError && (
-              <div className="p-2.5 text-xs text-amber-200 bg-amber-950/70 border border-amber-700/60 rounded-lg">
-                {subError}
+            <NewYearScene variant="compact" />
+            <div className="p-5 space-y-4">
+              <div>
+                <p className="text-[11px] font-mono text-emerald-500">
+                  Telegram akkaunt: {tgUser.firstName}
+                </p>
+                <h3 className="font-display text-lg font-bold mt-1">
+                  Avval guruhga qo‘shiling
+                </h3>
+                <p className={`text-xs mt-1.5 leading-relaxed ${mutedText}`}>
+                  Bot xizmatlaridan foydalanish uchun Google akkaunt talab qilinmaydi — faqat rasmiy Telegram guruhimizga a’zo bo‘lish kifoya.
+                </p>
               </div>
-            )}
 
-            <div className="space-y-2">
-              <a
-                href={db.config.channelUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => {
-                  setSubError(null);
-                  const tgWebApp = (
-                    window as unknown as {
-                      Telegram?: {WebApp?: {openTelegramLink?: (url: string) => void}};
+              {subError && (
+                <div className="p-2.5 text-xs text-amber-200 bg-amber-950/70 border border-amber-700/60 rounded-lg">
+                  {subError}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                <a
+                  href={db.config.channelUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => {
+                    setSubError(null);
+                    const tgWebApp = (
+                      window as unknown as {
+                        Telegram?: {WebApp?: {openTelegramLink?: (url: string) => void}};
+                      }
+                    ).Telegram?.WebApp;
+                    if (tgWebApp?.openTelegramLink) {
+                      e.preventDefault();
+                      tgWebApp.openTelegramLink(db.config.channelUrl);
                     }
-                  ).Telegram?.WebApp;
-                  if (tgWebApp?.openTelegramLink) {
-                    e.preventDefault();
-                    tgWebApp.openTelegramLink(db.config.channelUrl);
-                  }
-                }}
-                className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-xl flex items-center justify-center gap-2 transition-colors"
-              >
-                <span>Guruhga qo‘shilish ({db.config.channelUsername})</span>
-                <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+                  }}
+                  className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-xl flex items-center justify-center gap-2 transition-colors"
+                >
+                  <span>Guruhga qo‘shilish ({db.config.channelUsername})</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
 
-              <button
-                type="button"
-                disabled={checkingSub}
-                onClick={handleVerifyMembership}
-                className={`w-full py-2.5 px-4 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
-                  isKreativ
-                    ? 'border-stone-700 bg-stone-950 hover:bg-stone-800 text-stone-100'
-                    : 'border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-900'
-                }`}
-              >
-                {checkingSub ? 'Tekshirilmoqda...' : 'A’zo bo‘ldim, kirish'}
-              </button>
+                <button
+                  type="button"
+                  disabled={checkingSub}
+                  onClick={handleVerifyMembership}
+                  className={`w-full py-2.5 px-4 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
+                    isKreativ
+                      ? 'border-stone-700 bg-stone-950 hover:bg-stone-800 text-stone-100'
+                      : 'border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-900'
+                  }`}
+                >
+                  {checkingSub ? 'Tekshirilmoqda...' : 'A’zo bo‘ldim, kirish'}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -670,25 +670,28 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
           {section === 'home' && (
             <div className="space-y-3.5">
               <div
-                className={`p-5 rounded-2xl border ${
+                className={`rounded-2xl border overflow-hidden ${
                   isKreativ
                     ? 'bg-gradient-to-br from-emerald-950/90 via-stone-900 to-stone-950 border-emerald-800/50'
                     : 'bg-white border-stone-200'
                 }`}
               >
-                <p
-                  className={`text-[11px] font-medium ${
-                    isKreativ ? 'text-emerald-400' : 'text-emerald-700'
-                  }`}
-                >
-                  Telegram orqali kirilgan · {tgUser.username || tgUser.firstName}
-                </p>
-                <h3 className="font-display text-xl font-bold tracking-tight mt-1">
-                  Salom, {tgUser.firstName}!
-                </h3>
-                <p className={`text-xs mt-1.5 leading-relaxed ${mutedText}`}>
-                  {db.movies.length} ta kino kodi · {db.wallpapers.length} ta HD orqa fon · Musiqa, do‘kon va yetkazish xizmatlari.
-                </p>
+                <NewYearScene variant="hero" />
+                <div className="p-4 pt-3.5">
+                  <p
+                    className={`text-[11px] font-medium ${
+                      isKreativ ? 'text-emerald-400' : 'text-emerald-700'
+                    }`}
+                  >
+                    Yangi Yil muborak · {tgUser.username || tgUser.firstName}
+                  </p>
+                  <h3 className="font-display text-xl font-bold tracking-tight mt-0.5">
+                    Salom, {tgUser.firstName}!
+                  </h3>
+                  <p className={`text-xs mt-1 leading-relaxed ${mutedText}`}>
+                    {db.movies.length} ta kino kodi · {db.wallpapers.length} ta HD orqa fon · Musiqa, do‘kon va yetkazish xizmatlari.
+                  </p>
+                </div>
               </div>
 
               <button
