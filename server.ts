@@ -591,7 +591,7 @@ async function sendJoinGroupPrompt(token: string, chatId: number) {
 
 function resolvePublicAppUrl(): string {
   const explicit = (process.env.TELEGRAM_WEBAPP_URL || process.env.APP_URL || '').trim();
-  if (explicit && explicit !== 'MY_APP_URL') return explicit;
+  if (explicit && explicit !== 'MY_APP_URL' && !explicit.includes('ais-dev-')) return explicit;
   if (process.env.RENDER_EXTERNAL_URL) return process.env.RENDER_EXTERNAL_URL.trim();
   if (process.env.RAILWAY_PUBLIC_DOMAIN) return `https://${process.env.RAILWAY_PUBLIC_DOMAIN.trim()}`;
   if (process.env.KOYEB_PUBLIC_DOMAIN) return `https://${process.env.KOYEB_PUBLIC_DOMAIN.trim()}`;
@@ -760,25 +760,36 @@ async function handleRealTelegramUpdate(token: string, update: Record<string, un
 
 async function startTelegramPollingIfConfigured() {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
-  if (!token) return;
+  if (!token) {
+    console.log('Telegram bot: simulator mode (TELEGRAM_BOT_TOKEN not set)');
+    return;
+  }
   try {
     const me = (await tgApi(token, 'getMe')) as {
       ok: boolean;
+      description?: string;
       result?: {username?: string};
     };
-    if (!me.ok || !me.result) return;
+    if (!me.ok || !me.result) {
+      console.error('Telegram bot getMe failed:', me.description || 'invalid token');
+      return;
+    }
     liveBotUsername = me.result.username ? `@${me.result.username}` : null;
     liveBotConnected = true;
 
     const appUrl = resolvePublicAppUrl();
+    console.log(`Telegram bot connected: ${liveBotUsername} | WebApp base: ${appUrl || 'none'}`);
     if (appUrl) {
-      await tgApi(token, 'setChatMenuButton', {
+      const menuRes = (await tgApi(token, 'setChatMenuButton', {
         menu_button: {
           type: 'web_app',
           text: 'Ilova',
           web_app: {url: `${appUrl.replace(/\/$/, '')}/?miniapp=1`},
         },
-      });
+      })) as {ok?: boolean; description?: string};
+      if (!menuRes.ok) {
+        console.error('setChatMenuButton failed:', menuRes.description);
+      }
     }
 
     let offset = 0;
@@ -788,7 +799,12 @@ async function startTelegramPollingIfConfigured() {
           const res = (await tgApi(token, 'getUpdates', {
             offset,
             timeout: 25,
-          })) as {ok: boolean; result?: Array<Record<string, unknown>>};
+          })) as {ok: boolean; description?: string; result?: Array<Record<string, unknown>>};
+          if (!res.ok && res.description) {
+            console.error('Telegram getUpdates error:', res.description);
+            await new Promise((r) => setTimeout(r, 3000));
+            continue;
+          }
           if (res.ok && Array.isArray(res.result)) {
             for (const upd of res.result) {
               const uid = Number(upd.update_id || 0);
@@ -802,7 +818,8 @@ async function startTelegramPollingIfConfigured() {
       }
     };
     void poll();
-  } catch {
+  } catch (err) {
+    console.error('Telegram polling error:', err instanceof Error ? err.message : String(err));
     liveBotConnected = false;
   }
 }
