@@ -23,135 +23,9 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const DATA_DIR = path.resolve(__dirname, 'data');
+const UPLOADS_DIR = path.resolve(DATA_DIR, 'uploads');
 const DB_FILE = path.resolve(DATA_DIR, 'bot-db.json');
-
-function buildMovieCatalog(): MovieItem[] {
-  const featured: MovieItem[] = [
-    {
-      id: 'mov-101',
-      code: '101',
-      title: 'Toshkent Tuni',
-      genre: 'Jangari / Detektiv',
-      year: 2025,
-      rating: 8.6,
-      duration: '1 soat 54 daq',
-      language: "O'zbek tilida",
-      posterUrl: '/src/assets/images/kino_action_poster_1797000492973.jpg',
-      description:
-        "Kechki shahar ko'chalarida yo'qolgan arxiv hujjatlarini izlayotgan tergovchi kutilmagan fitnaga duch keladi.",
-      views: 14820,
-    },
-    {
-      id: 'mov-102',
-      code: '102',
-      title: 'Ufqdan Tashqarida',
-      genre: 'Fantastika / Sarguzasht',
-      year: 2025,
-      rating: 8.9,
-      duration: '2 soat 12 daq',
-      language: "O'zbek tilida (Dublyaj)",
-      posterUrl: '/src/assets/images/kino_scifi_poster_1797000493631.jpg',
-      description:
-        "Olis sayyora orbitasidagi halqa stansiyasidan kelgan sirli signal insoniyat taqdirini o'zgartiradi.",
-      views: 21450,
-    },
-    {
-      id: 'mov-103',
-      code: '103',
-      title: 'Anorli Hovli',
-      genre: 'Drama / Oilaviy',
-      year: 2024,
-      rating: 8.4,
-      duration: '1 soat 41 daq',
-      language: "O'zbek tilida",
-      posterUrl: '/src/assets/images/kino_drama_poster_1797000493599.jpg',
-      description:
-        "Qadimiy hovlida yashovchi uch avlod vakillari oilaviy qadriyatlar va yangi davr sinovlari orasida yo'l topadi.",
-      views: 11340,
-    },
-    {
-      id: 'mov-104',
-      code: '104',
-      title: 'Samarkand Ekspress',
-      genre: 'Komediya / Sarguzasht',
-      year: 2024,
-      rating: 8.1,
-      duration: '1 soat 36 daq',
-      language: "O'zbek tilida",
-      posterUrl: '',
-      description:
-        "Tezyurar poyezdda adashib qolgan ikki do'stning quvnoq va kutilmagan voqealarga boy safari.",
-      views: 9840,
-    },
-    {
-      id: 'mov-105',
-      code: '105',
-      title: 'Buyuk Ipak Yo‘li',
-      genre: 'Tarixiy / Hujjatli',
-      year: 2023,
-      rating: 8.8,
-      duration: '1 soat 48 daq',
-      language: "O'zbek tilida",
-      posterUrl: '',
-      description:
-        "Sharq va G'arbni bog'lagan qadimiy savdo karvonlari, ilm-fan markazlari va me'moriy obidalar tarixi.",
-      views: 18610,
-    },
-  ];
-
-  const prefixes = [
-    'Qora', 'Oltin', 'Sokin', 'Sirli', 'Songgi', 'Shimoliy', 'Janubiy', 'Yangi',
-    'Uzoq', 'Temir', 'Baland', 'Qadimiy', 'Tungi', 'Tonggi', 'Yashirin', 'Jasur',
-    'Cheksiz', 'Beshinchi', 'Birinchi', 'Mangu',
-  ];
-  const nouns = [
-    'Qalqon', 'Karvon', 'Ufq', 'Manzil', 'Soyalar', 'Poyga', 'Qasr', 'Shamol',
-    'Darvoza', 'Izlar', 'Meros', 'Qahramon', 'Dengiz', 'Yulduz', 'Tog‘lar', 'Sinf',
-    'Xazina', 'Qanot', 'Chiroq', 'Suhbat',
-  ];
-  const genres = [
-    'Jangari / Triller',
-    'Fantastika / Sarguzasht',
-    'Drama / Hayotiy',
-    'Komediya / Oilaviy',
-    'Tarixiy / Biografiya',
-    'Detektiv / Sirli',
-    'Multfilm / Anime',
-  ];
-  const langs = [
-    "O'zbek tilida",
-    "O'zbek tilida (Dublyaj)",
-    "O'zbekcha + Subtitr",
-  ];
-
-  const extra: MovieItem[] = [];
-  for (let i = 6; i <= 325; i++) {
-    const code = String(100 + i);
-    const p = prefixes[(i * 7) % prefixes.length];
-    const n = nouns[(i * 11 + 3) % nouns.length];
-    const genre = genres[i % genres.length];
-    const year = 2008 + ((i * 3) % 19);
-    const rating = Number((6.9 + ((i * 17) % 24) / 10).toFixed(1));
-    const mins = 88 + ((i * 9) % 62);
-    const hours = Math.floor(mins / 60);
-    const remMins = mins % 60;
-    extra.push({
-      id: `mov-${code}`,
-      code,
-      title: `${p} ${n}${i > 200 ? ` ${Math.floor((i - 100) / 50) + 1}` : ''}`,
-      genre,
-      year,
-      rating: Math.min(rating, 9.4),
-      duration: `${hours} soat ${remMins} daq`,
-      language: langs[i % langs.length],
-      posterUrl: '',
-      description: `${year}-yilda suratga olingan ${genre.toLowerCase()} yo‘nalishidagi film. HD 1080p sifatda va ${langs[i % langs.length].toLowerCase()} taqdim etiladi.`,
-      views: 1200 + ((i * 347) % 45000),
-    });
-  }
-
-  return [...featured, ...extra];
-}
+const CLEAR_MARKER = path.resolve(DATA_DIR, '.custom-catalog-v1');
 
 function buildWallpaperCatalog(): WallpaperItem[] {
   return [
@@ -168,164 +42,13 @@ function buildWallpaperCatalog(): WallpaperItem[] {
   ];
 }
 
-function buildBookCatalog(): BookItem[] {
-  const featured: BookItem[] = [
-    {
-      id: 'bk-1',
-      title: 'O‘tkan kunlar',
-      author: 'Abdulla Qodiriy',
-      genre: 'Tarixiy roman',
-      pages: 384,
-      format: 'PDF / EPUB',
-      excerpt:
-        "1264-inchi hijriy, dalv oyining o‘n yettinchisi, qishki kunlarning biri, quyosh botqan, tevarakdan shom azoni eshitiladir... Marg‘ilonning mashhur boylaridan Mirzakarim qutidorning mehmonxonasida Otabek va Rahmat suhbatlashib o‘tirar edilar.",
-    },
-    {
-      id: 'bk-2',
-      title: 'Atom odatlar',
-      author: 'Jeyms Klir',
-      genre: 'Shaxsiy rivojlanish',
-      pages: 312,
-      format: 'PDF / EPUB',
-      excerpt:
-        "Har kuni atigi 1 foizga yaxshilanish bir yil davomida 37 barobar o‘sishni beradi. Kichik odatlar bir zumda natija bermagandek tuyulsa-da, vaqt o‘tishi bilan ulkan farq yaratadi.",
-    },
-    {
-      id: 'bk-3',
-      title: 'Mehrobdan chayon',
-      author: 'Abdulla Qodiriy',
-      genre: 'Klassik adabiyot',
-      pages: 296,
-      format: 'Audiokitob',
-      excerpt:
-        "Anvar va Ra’no o‘rtasidagi samimiy tuyg‘ular, Qo‘qon xonligi davridagi ijtimoiy hayot va adolat uchun kurash badiiy mahorat bilan tasvirlangan.",
-    },
-    {
-      id: 'bk-4',
-      title: 'Sariq devni minib',
-      author: 'Xudoyberdi To‘xtaboyev',
-      genre: 'Badiiy adabiyot',
-      pages: 264,
-      format: 'PDF / EPUB',
-      excerpt:
-        "Sehrli qalpoqchani topib olgan Hoshimjonning quvnoq va ibratli sarguzashtlari, mehnatsevarlik va halollik haqidagi sevimli asar.",
-    },
-    {
-      id: 'bk-5',
-      title: 'Yulduzli tunlar',
-      author: 'Pirimqul Qodirov',
-      genre: 'Tarixiy roman',
-      pages: 468,
-      format: 'PDF / EPUB',
-      excerpt:
-        "Zahiriddin Muhammad Bobur hayoti, ijodi va murakkab tarixiy davr voqealari teran badiiy mahorat bilan yoritilgan.",
-    },
-    {
-      id: 'bk-6',
-      title: 'Boy ota, kambag‘al ota',
-      author: 'Robert Kiyosaki',
-      genre: 'Biznes va Moliya',
-      pages: 288,
-      format: 'Audiokitob',
-      excerpt:
-        "Moliyaviy savodxonlik, aktiv va passivlar o‘rtasidagi farq hamda mustaqil fikrlashni shakllantirish bo‘yicha mashhur qo‘llanma.",
-    },
-    {
-      id: 'bk-7',
-      title: 'Ikki eshik orasi',
-      author: 'O‘tkir Hoshimov',
-      genre: 'Badiiy adabiyot',
-      pages: 440,
-      format: 'PDF / EPUB',
-      excerpt:
-        "Inson taqdiri, sadoqat, urush yillaridagi mashaqqatlar va mehr-oqibat haqida o‘lmas milliy roman.",
-    },
-    {
-      id: 'bk-8',
-      title: 'Alkimyogar',
-      author: 'Paulo Koelo',
-      genre: 'Psixologiya',
-      pages: 208,
-      format: 'PDF / EPUB',
-      excerpt:
-        "O‘z orzusini izlab yo‘lga chiqqan cho‘pon Santyagoning falsafiy safari va qalb sadosiga quloq tutish san’ati.",
-    },
-    {
-      id: 'bk-9',
-      title: 'Dunyoning ishlari',
-      author: 'O‘tkir Hoshimov',
-      genre: 'Badiiy adabiyot',
-      pages: 252,
-      format: 'Audiokitob',
-      excerpt:
-        "Onajonlarimiz mehri, bolalik xotiralari va hayotning nozik hikmatlaridan iborat samimiy qissa.",
-    },
-    {
-      id: 'bk-10',
-      title: 'Fikrlash san’ati',
-      author: 'Rolf Dobelli',
-      genre: 'Psixologiya',
-      pages: 336,
-      format: 'PDF / EPUB',
-      excerpt:
-        "Kundalik hayotda qaror qabul qilishda yo‘l qo‘yiladigan mantiqiy xatolar va ulardan qochish usullari.",
-    },
-  ];
-
-  const authors = [
-    'Chingiz Aytmatov', 'Erkin Vohidov', 'Abdulla Oripov', 'Oybek', 'Said Ahmad',
-    'Tohir Malik', 'Deil Karnegi', 'Brayan Treysi', 'Stiven Kovi', 'Martin Iden',
-    'Alisher Navoiy', 'G‘afur G‘ulom', 'Muhammad Yusuf', 'Napoleon Xill', 'Kal Nyuport',
-    'Yuval Noy Xarari', 'Odil Yoqubov', 'Asqad Muxtor', 'Mirmuhsin', 'Xurshid Davron',
-  ];
-  const titlesA = [
-    'Tafakkur', 'Muvaffaqiyat', 'Hayot', 'Tarix', 'Sirlar', 'Ilm', 'Ufq', 'Ziyo',
-    'Qalb', 'Intizom', 'Hikmat', 'Sayohat', 'Karvon', 'Yulduz', 'Tong', 'Meros',
-    'Ishonch', 'Baxt', 'Vaqt', 'Kuch',
-  ];
-  const titlesB = [
-    'Kaliti', 'Sabog‘i', 'Yo‘llari', 'Darslari', 'Sahifalari', 'Qonunlari', 'Siri',
-    'Manzili', 'Xazinasi', 'Falsafasi', 'Qissasi', 'Risolasi', 'Mezoni', 'Ustunlari',
-  ];
-  const genres = [
-    'Badiiy adabiyot',
-    'Tarixiy roman',
-    'Biznes va Moliya',
-    'Psixologiya',
-    'Shaxsiy rivojlanish',
-    'Ilmiy-ommabop',
-  ];
-
-  const extra: BookItem[] = [];
-  for (let i = 11; i <= 310; i++) {
-    const a = titlesA[(i * 7) % titlesA.length];
-    const b = titlesB[(i * 11) % titlesB.length];
-    const author = authors[(i * 5) % authors.length];
-    const genre = genres[i % genres.length];
-    const pages = 148 + ((i * 19) % 360);
-    const format: BookItem['format'] = i % 4 === 0 ? 'Audiokitob' : 'PDF / EPUB';
-    const edition = Math.floor((i - 1) / 30) + 1;
-    extra.push({
-      id: `bk-${i}`,
-      title: `${a} ${b}${edition > 1 ? ` (${edition}-kitob)` : ''}`,
-      author,
-      genre,
-      pages,
-      format,
-      excerpt: `"${a} ${b}" — ${author} qalamiga mansub ${genre.toLowerCase()} yo‘nalishidagi asar (${pages} bet). Unda insonning o‘z ustida ishlashi, hayotiy qarorlari va ma’naviy yuksalishi haqida qiziqarli fikrlar hamda amaliy misollar keltirilgan.\n\nAsosiy bo‘limda muallif kundalik intizom, bilim olish madaniyati va jamiyatdagi o‘zaro hurmat qadriyatlarini ravon tilda yoritib beradi.`,
-    });
-  }
-
-  return [...featured, ...extra];
-}
-
 function createInitialDb(): BotDatabase {
   return {
     config: {
       botName: 'Milliy SuperBot',
       botUsername: '@milliy_super_bot',
       welcomeText:
-        "Xush kelibsiz! Endi havola (Instagram, TikTok, YouTube), qo‘shiq nomi yoki kino kodini (101–425) yuborishingiz mumkin.",
+        "Xush kelibsiz! Endi havola (Instagram, TikTok, YouTube), qo‘shiq nomi, kitob yoki kino kodini yuborishingiz mumkin.",
       channelUsername: '@Parkentl1klar',
       channelUrl: 'https://t.me/Parkentl1klar',
       requireSubscription: true,
@@ -342,7 +65,7 @@ function createInitialDb(): BotDatabase {
         prava: true,
       },
     },
-    movies: buildMovieCatalog(),
+    movies: [],
     wallpapers: buildWallpaperCatalog(),
     tracks: [
       {
@@ -386,45 +109,8 @@ function createInitialDb(): BotDatabase {
         notes: [246.94, 293.66, 369.99, 440.0, 369.99, 329.63, 293.66, 246.94],
       },
     ],
-    books: buildBookCatalog(),
-    products: [
-      {
-        id: 'prd-1',
-        name: 'iPhone 16 Pro Max 256GB',
-        category: 'Smartfonlar',
-        price: 16850000,
-        stock: 12,
-        specs: 'Titan korpus · A18 Pro · 48MP Pro kamera',
-        imageUrl: '/src/assets/images/tech_smartphone_studio_1797000494686.jpg',
-      },
-      {
-        id: 'prd-2',
-        name: 'Samsung Galaxy S25 Ultra 512GB',
-        category: 'Smartfonlar',
-        price: 15900000,
-        stock: 8,
-        specs: 'Snapdragon 8 Elite · S-Pen · 200MP kamera',
-        imageUrl: '/src/assets/images/tech_smartphone_studio_1797000494686.jpg',
-      },
-      {
-        id: 'prd-3',
-        name: 'AirPods Pro (2-avlod, USB-C)',
-        category: 'Aksessuarlar',
-        price: 3150000,
-        stock: 25,
-        specs: 'Faol shovqinni bosish · 30 soat avtonom ishlash',
-        imageUrl: '',
-      },
-      {
-        id: 'prd-4',
-        name: 'MacBook Air M4 13" 16/512GB',
-        category: 'Noutbuklar',
-        price: 14700000,
-        stock: 5,
-        specs: 'Apple M4 chip · Liquid Retina · 18 soat batareya',
-        imageUrl: '',
-      },
-    ],
+    books: [],
+    products: [],
     foods: [
       {
         id: 'fd-1',
@@ -568,9 +254,13 @@ function loadDb(): BotDatabase {
   if (!fs.existsSync(DATA_DIR)) {
     fs.mkdirSync(DATA_DIR, {recursive: true});
   }
+  if (!fs.existsSync(UPLOADS_DIR)) {
+    fs.mkdirSync(UPLOADS_DIR, {recursive: true});
+  }
   if (!fs.existsSync(DB_FILE)) {
     const initial = createInitialDb();
     fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf8');
+    fs.writeFileSync(CLEAR_MARKER, '1', 'utf8');
     return initial;
   }
   try {
@@ -578,22 +268,28 @@ function loadDb(): BotDatabase {
     const parsed = JSON.parse(raw) as BotDatabase;
     let upgraded = false;
 
+    if (!fs.existsSync(CLEAR_MARKER)) {
+      parsed.movies = [];
+      parsed.books = [];
+      parsed.products = [];
+      fs.writeFileSync(CLEAR_MARKER, '1', 'utf8');
+      upgraded = true;
+    }
+
     if (!Array.isArray(parsed.wallpapers) || parsed.wallpapers.length === 0 || parsed.wallpapers.length > 5) {
       parsed.wallpapers = buildWallpaperCatalog();
       upgraded = true;
     }
-    if (!Array.isArray(parsed.books) || parsed.books.length < 300) {
-      const existingBookIds = new Set((parsed.books || []).map((b) => b.id));
-      const fullBooks = buildBookCatalog();
-      const missingBooks = fullBooks.filter((b) => !existingBookIds.has(b.id));
-      parsed.books = [...(parsed.books || []), ...missingBooks];
+    if (!Array.isArray(parsed.movies)) {
+      parsed.movies = [];
       upgraded = true;
     }
-    if (!Array.isArray(parsed.movies) || parsed.movies.length < 300) {
-      const existingCodes = new Set((parsed.movies || []).map((m) => m.code));
-      const fullMovies = buildMovieCatalog();
-      const missing = fullMovies.filter((m) => !existingCodes.has(m.code));
-      parsed.movies = [...(parsed.movies || []), ...missing];
+    if (!Array.isArray(parsed.books)) {
+      parsed.books = [];
+      upgraded = true;
+    }
+    if (!Array.isArray(parsed.products)) {
+      parsed.products = [];
       upgraded = true;
     }
     if (parsed.config?.enabledModules && parsed.config.enabledModules.orqaFon === undefined) {
@@ -620,6 +316,7 @@ function loadDb(): BotDatabase {
   } catch {
     const initial = createInitialDb();
     fs.writeFileSync(DB_FILE, JSON.stringify(initial, null, 2), 'utf8');
+    fs.writeFileSync(CLEAR_MARKER, '1', 'utf8');
     return initial;
   }
 }
@@ -726,10 +423,14 @@ async function handleRealTelegramUpdate(token: string, update: Record<string, un
     if (miniAppUrl) {
       rows.push([{text: 'Ilova', web_app: {url: miniAppUrl}}]);
     }
-    rows.push([
-      {text: '🎬 Kino 101', callback_data: 'movie:101'},
-      {text: '🎬 Kino 102', callback_data: 'movie:102'},
-    ]);
+    if (db.movies.length > 0) {
+      rows.push(
+        db.movies.slice(0, 2).map((m) => ({
+          text: `🎬 ${m.title} (${m.code})`,
+          callback_data: `movie:${m.code}`,
+        }))
+      );
+    }
     rows.push([
       {text: '🖼 Orqa fon F-101', callback_data: 'wp:F-101'},
       {text: '🎵 Top Musiqalar', callback_data: 'music:list'},
@@ -819,7 +520,7 @@ async function handleRealTelegramUpdate(token: string, update: Record<string, un
   if (text === '/start') {
     await tgApi(token, 'sendMessage', {
       chat_id: chatId,
-      text: `${db.config.welcomeText}\n\nBazada ${db.movies.length} ta kino kodi (101–425), ${db.books.length} ta kitob va ${db.wallpapers.length} ta HD orqa fon mavjud.`,
+      text: `${db.config.welcomeText}\n\nBazada ${db.movies.length} ta kino, ${db.books.length} ta kitob va ${db.wallpapers.length} ta HD orqa fon mavjud.`,
       reply_markup: {inline_keyboard: mainInlineKeyboard()},
     });
     return;
@@ -879,7 +580,7 @@ async function handleRealTelegramUpdate(token: string, update: Record<string, un
 
   await tgApi(token, 'sendMessage', {
     chat_id: chatId,
-    text: `Kino kodini (101–425), kitob nomini, orqa fon kodini (F-101), qo‘shiq nomini yoki Instagram/TikTok/YouTube havolasini yuboring.`,
+    text: `Kino kodini, kitob nomini, orqa fon kodini (F-101), qo‘shiq nomini yoki Instagram/TikTok/YouTube havolasini yuboring.`,
     reply_markup: {inline_keyboard: mainInlineKeyboard()},
   });
 }
@@ -919,6 +620,7 @@ async function startTelegramPollingIfConfigured() {
     }
 
     let offset = 0;
+    const isDevPreview = Boolean(process.env.APP_URL?.includes('ais-dev-'));
     const poll = async () => {
       while (liveBotConnected) {
         try {
@@ -927,6 +629,15 @@ async function startTelegramPollingIfConfigured() {
             timeout: 25,
           })) as {ok: boolean; description?: string; result?: Array<Record<string, unknown>>};
           if (!res.ok && res.description) {
+            if (res.description.toLowerCase().includes('conflict')) {
+              if (isDevPreview) {
+                liveBotConnected = false;
+                console.log('Telegram polling paused on dev preview: live instance is active.');
+                break;
+              }
+              await new Promise((r) => setTimeout(r, 10000));
+              continue;
+            }
             console.error('Telegram getUpdates error:', res.description);
             await new Promise((r) => setTimeout(r, 3000));
             continue;
@@ -952,6 +663,39 @@ async function startTelegramPollingIfConfigured() {
 
 async function createServer() {
   const app = express();
+  if (!fs.existsSync(UPLOADS_DIR)) {
+    fs.mkdirSync(UPLOADS_DIR, {recursive: true});
+  }
+  app.use('/uploads', express.static(UPLOADS_DIR));
+
+  app.post(
+    '/api/upload-video',
+    express.raw({type: '*/*', limit: '250mb'}),
+    (req, res) => {
+      const buf = req.body as Buffer;
+      if (!Buffer.isBuffer(buf) || buf.length === 0) {
+        res.status(400).json({error: 'Video fayl bo‘sh yoki yuborilmadi.'});
+        return;
+      }
+      const rawName = decodeURIComponent(String(req.headers['x-filename'] || 'movie.mp4'));
+      const extMatch = path.extname(rawName).toLowerCase();
+      const allowedExts = new Set(['.mp4', '.webm', '.mov', '.m4v', '.mkv']);
+      const ext = allowedExts.has(extMatch) ? extMatch : '.mp4';
+      const base = path
+        .basename(rawName, extMatch)
+        .replace(/[^a-zA-Z0-9_-]/g, '_')
+        .slice(0, 48) || 'kino';
+      const filename = `${Date.now()}-${base}${ext}`;
+      const targetPath = path.resolve(UPLOADS_DIR, filename);
+      fs.writeFileSync(targetPath, buf);
+      res.status(201).json({
+        videoUrl: `/uploads/${filename}`,
+        size: buf.length,
+        filename: rawName,
+      });
+    }
+  );
+
   app.use(express.json({limit: '2mb'}));
 
   app.get('/api/health', (_req, res) => {
@@ -1043,6 +787,17 @@ async function createServer() {
   });
 
   app.delete('/api/movies/:id', (req, res) => {
+    const target = db.movies.find((m) => m.id === req.params.id);
+    if (target?.videoUrl?.startsWith('/uploads/')) {
+      const filePath = path.resolve(UPLOADS_DIR, path.basename(target.videoUrl));
+      if (filePath.startsWith(UPLOADS_DIR) && fs.existsSync(filePath)) {
+        try {
+          fs.unlinkSync(filePath);
+        } catch {
+          // Ignore file removal error
+        }
+      }
+    }
     db.movies = db.movies.filter((m) => m.id !== req.params.id);
     saveDb(db);
     res.json({ok: true});

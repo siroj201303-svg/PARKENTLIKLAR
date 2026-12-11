@@ -103,17 +103,29 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
         },
       ];
     }
+    const firstMovie = db.movies[0];
+    const buttons: Array<{label: string; action: string; href?: string}> = [
+      {label: 'Ilovani ochish', action: 'open_miniapp'},
+    ];
+    if (firstMovie) {
+      buttons.push({
+        label: `Kod ${firstMovie.code} · ${firstMovie.title}`,
+        action: `code:${firstMovie.code}`,
+      });
+    }
+    if (db.wallpapers[0]) {
+      buttons.push({
+        label: `${db.wallpapers[0].code} · Orqa fon`,
+        action: `wp:${db.wallpapers[0].code}`,
+      });
+    }
     return [
       {
         id: 'm-init-1',
         sender: 'bot',
         text: db.config.welcomeText,
         time: nowTime(),
-        inlineButtons: [
-          {label: 'Ilovani ochish', action: 'open_miniapp'},
-          {label: 'Kod 101 · Toshkent Tuni', action: 'code:101'},
-          {label: 'F-101 · Orqa fon', action: 'wp:F-101'},
-        ],
+        inlineButtons: buttons,
       },
     ];
   });
@@ -163,16 +175,25 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
     const lower = text.toLowerCase();
 
     if (lower === '/start' || lower === 'bosh menyu') {
+      const buttons: Array<{label: string; action: string}> = [
+        {label: 'Ilovani ochish', action: 'open_miniapp'},
+        ...db.movies.slice(0, 2).map((m) => ({
+          label: `Kino ${m.code}`,
+          action: `code:${m.code}`,
+        })),
+      ];
+      if (db.wallpapers[0]) {
+        buttons.push({
+          label: `${db.wallpapers[0].code} · Orqa fon`,
+          action: `wp:${db.wallpapers[0].code}`,
+        });
+      }
       pushMessage({
         id: `b-${Date.now() + 1}`,
         sender: 'bot',
-        text: `${db.config.welcomeText}\n\nBazada ${db.movies.length} ta kino va ${db.wallpapers.length} ta HD orqa fon mavjud.`,
+        text: `${db.config.welcomeText}\n\nBazada ${db.movies.length} ta kino, ${db.books.length} ta kitob va ${db.wallpapers.length} ta HD orqa fon mavjud.`,
         time: nowTime(),
-        inlineButtons: [
-          {label: 'Ilovani ochish', action: 'open_miniapp'},
-          {label: 'Kino 101', action: 'code:101'},
-          {label: 'Kino 250', action: 'code:250'},
-        ],
+        inlineButtons: buttons,
       });
       return;
     }
@@ -276,7 +297,7 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
     pushMessage({
       id: `b-${Date.now() + 1}`,
       sender: 'bot',
-      text: `"${text}" bo‘yicha natija topilmadi. Kino kodini (101–425), kitob nomini, orqa fon kodini (F-101) yoki qo‘shiq nomini yuboring.`,
+      text: `"${text}" bo‘yicha natija topilmadi. Kino kodini, kitob nomini, orqa fon kodini (F-101) yoki qo‘shiq nomini yuboring.`,
       time: nowTime(),
       inlineButtons: [{label: 'Ilovani ochish', action: 'open_miniapp'}],
     });
@@ -292,15 +313,21 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
       const data = (await res.json()) as {subscribed: boolean};
       if (data.subscribed) {
         setIsSubscribed(true);
+        const buttons: Array<{label: string; action: string}> = [
+          {label: 'Ilovani ochish', action: 'open_miniapp'},
+        ];
+        if (db.movies[0]) {
+          buttons.push({
+            label: `Kod ${db.movies[0].code} · ${db.movies[0].title}`,
+            action: `code:${db.movies[0].code}`,
+          });
+        }
         pushMessage({
           id: `b-ok-${Date.now()}`,
           sender: 'bot',
           text: `Rahmat, ${tgUser.firstName}! A’zolik tasdiqlandi.\n\n${db.config.welcomeText}`,
           time: nowTime(),
-          inlineButtons: [
-            {label: 'Ilovani ochish', action: 'open_miniapp'},
-            {label: 'Kod 101 · Toshkent Tuni', action: 'code:101'},
-          ],
+          inlineButtons: buttons,
         });
       }
       return;
@@ -659,7 +686,7 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
                   type="text"
                   value={inputText}
                   onChange={(e) => setInputText(e.target.value)}
-                  placeholder="Havola / qo‘shiq nomi / kino kodi (101–425)..."
+                  placeholder="Havola / qo‘shiq nomi / kino kodi..."
                   className="flex-1 min-w-0 px-2 py-2 text-xs bg-transparent text-stone-100 placeholder:text-stone-500 focus:outline-none"
                 />
 
@@ -685,18 +712,24 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
               <span className="text-xs text-stone-500">1-bosishda test</span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {['/start', '101', '245', '410', 'F-101', 'O‘tkan kunlar', 'Konsta', 'https://tiktok.com/@demo'].map(
-                (cmd) => (
-                  <button
-                    key={cmd}
-                    type="button"
-                    onClick={() => handleBotCommand(cmd)}
-                    className="px-3 py-1.5 text-xs font-mono font-medium text-stone-700 bg-stone-100 hover:bg-emerald-50 hover:text-emerald-800 rounded-lg transition-colors cursor-pointer"
-                  >
-                    {cmd}
-                  </button>
-                )
-              )}
+              {[
+                '/start',
+                ...db.movies.slice(0, 2).map((m) => m.code),
+                ...(db.wallpapers[0] ? [db.wallpapers[0].code] : []),
+                ...(db.books[0] ? [db.books[0].title] : []),
+                'Konsta',
+                'prava',
+                'https://tiktok.com/@demo',
+              ].map((cmd) => (
+                <button
+                  key={cmd}
+                  type="button"
+                  onClick={() => handleBotCommand(cmd)}
+                  className="px-3 py-1.5 text-xs font-mono font-medium text-stone-700 bg-stone-100 hover:bg-emerald-50 hover:text-emerald-800 rounded-lg transition-colors cursor-pointer"
+                >
+                  {cmd}
+                </button>
+              ))}
             </div>
           </div>
 

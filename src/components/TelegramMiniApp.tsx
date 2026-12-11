@@ -770,7 +770,7 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
                   className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${cardSurface}`}
                 >
                   <p className="font-mono text-lg font-bold text-emerald-500 tabular-nums">
-                    {db.movies.length}+
+                    {db.movies.length}
                   </p>
                   <p className="font-display text-xs font-semibold mt-0.5">Kino kodlari</p>
                 </button>
@@ -780,7 +780,7 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
                   className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${cardSurface}`}
                 >
                   <p className="font-mono text-lg font-bold text-emerald-500 tabular-nums">
-                    {db.books.length}+
+                    {db.books.length}
                   </p>
                   <p className="font-display text-xs font-semibold mt-0.5">Kitoblar</p>
                 </button>
@@ -863,7 +863,7 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
                   setMovieQuery(e.target.value);
                   setMoviesLimit(24);
                 }}
-                placeholder="Kod (101–425) yoki kino nomini yozing..."
+                placeholder="Kino kodi yoki nomini yozing..."
                 className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 ${
                   isKreativ
                     ? 'bg-stone-900 border-stone-800 text-stone-100 placeholder:text-stone-500'
@@ -899,7 +899,9 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
 
               {filteredMovies.length === 0 ? (
                 <div className={`p-6 text-center border rounded-xl text-xs ${cardSurface}`}>
-                  Bu kod yoki nom bo‘yicha film topilmadi.
+                  {db.movies.length === 0
+                    ? 'Hozircha kinolar qo‘shilmagan. Boshqaruv panelidagi «Katalog» bo‘limidan kino joylang.'
+                    : 'Bu kod yoki nom bo‘yicha film topilmadi.'}
                 </div>
               ) : (
                 <>
@@ -1249,7 +1251,9 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
 
               {filteredBooks.length === 0 ? (
                 <div className={`p-6 text-center border rounded-xl text-xs ${cardSurface}`}>
-                  Bu so‘rov bo‘yicha kitob topilmadi.
+                  {db.books.length === 0
+                    ? 'Hozircha kitoblar qo‘shilmagan. Boshqaruv panelidagi «Katalog» bo‘limidan kitob qo‘shing.'
+                    : 'Bu so‘rov bo‘yicha kitob topilmadi.'}
                 </div>
               ) : (
                 <>
@@ -1295,43 +1299,49 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
           {/* STORE */}
           {section === 'dokon' && (
             <div className="space-y-2.5">
-              {db.products.map((product: ProductItem) => (
-                <div key={product.id} className={`flex gap-3 p-3 border rounded-xl ${cardSurface}`}>
-                  <MediaPoster
-                    src={product.imageUrl}
-                    alt={product.name}
-                    fallbackTitle={product.name}
-                    fallbackSubtitle={product.category}
-                    kind="product"
-                    className="w-20 h-20 rounded-lg shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className={`text-[11px] ${mutedText}`}>
-                      {product.category} · Mavjud: {product.stock} dona
-                    </p>
-                    <h4 className="font-display text-xs font-bold truncate mt-0.5">{product.name}</h4>
-                    <p className={`text-[11px] mt-0.5 truncate ${mutedText}`}>{product.specs}</p>
-                    <div className="flex items-center justify-between gap-2 mt-2">
-                      <span className="font-mono text-xs font-semibold tabular-nums">
-                        {formatSom(product.price)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setCheckoutItem({
-                            type: 'dokon',
-                            title: product.name,
-                            price: product.price,
-                          })
-                        }
-                        className="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg cursor-pointer"
-                      >
-                        Sotib olish
-                      </button>
+              {db.products.length === 0 ? (
+                <div className={`p-6 text-center border rounded-xl text-xs ${cardSurface}`}>
+                  Hozircha do‘konga mahsulot qo‘shilmagan. Boshqaruv panelidagi «Katalog» bo‘limidan mahsulot qo‘shing.
+                </div>
+              ) : (
+                db.products.map((product: ProductItem) => (
+                  <div key={product.id} className={`flex gap-3 p-3 border rounded-xl ${cardSurface}`}>
+                    <MediaPoster
+                      src={product.imageUrl}
+                      alt={product.name}
+                      fallbackTitle={product.name}
+                      fallbackSubtitle={product.category}
+                      kind="product"
+                      className="w-20 h-20 rounded-lg shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className={`text-[11px] ${mutedText}`}>
+                        {product.category} · Mavjud: {product.stock} dona
+                      </p>
+                      <h4 className="font-display text-xs font-bold truncate mt-0.5">{product.name}</h4>
+                      <p className={`text-[11px] mt-0.5 truncate ${mutedText}`}>{product.specs}</p>
+                      <div className="flex items-center justify-between gap-2 mt-2">
+                        <span className="font-mono text-xs font-semibold tabular-nums">
+                          {formatSom(product.price)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setCheckoutItem({
+                              type: 'dokon',
+                              title: product.name,
+                              price: product.price,
+                            })
+                          }
+                          className="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg cursor-pointer"
+                        >
+                          Sotib olish
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           )}
 

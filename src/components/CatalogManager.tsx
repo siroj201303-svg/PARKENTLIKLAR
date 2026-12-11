@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Plus, Search, Trash2, X} from 'lucide-react';
+import {CheckCircle2, Film, Plus, Search, Trash2, Upload, X} from 'lucide-react';
 import type {
   BookItem,
   BotDatabase,
@@ -42,6 +42,10 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
   const [movieYear, setMovieYear] = useState('2025');
   const [movieVideoUrl, setMovieVideoUrl] = useState('');
   const [movieDesc, setMovieDesc] = useState('');
+  const [uploadingVideo, setUploadingVideo] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+  const [uploadedFileName, setUploadedFileName] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   // Wallpaper form
   const [wpTitle, setWpTitle] = useState('');
@@ -67,14 +71,75 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
   const [bookTitle, setBookTitle] = useState('');
   const [bookAuthor, setBookAuthor] = useState('');
   const [bookGenre, setBookGenre] = useState('Badiiy adabiyot');
+  const [bookFormat, setBookFormat] = useState<'PDF / EPUB' | 'Audiokitob'>('PDF / EPUB');
+  const [bookPages, setBookPages] = useState('240');
+  const [bookExcerpt, setBookExcerpt] = useState('');
 
   const modalOpen = externalAddOpen || localAddOpen;
   const activeFormTab: CatalogTab = externalAddOpen ? 'movies' : tab;
 
+  const resetUploadState = () => {
+    setUploadingVideo(false);
+    setUploadProgress(0);
+    setUploadedFileName(null);
+    setUploadError(null);
+  };
+
   const closeModal = () => {
     setLocalAddOpen(false);
     setErrorMsg(null);
+    resetUploadState();
     onCloseExternalAdd?.();
+  };
+
+  const handleVideoFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 250 * 1024 * 1024) {
+      setUploadError('Video fayl hajmi 250 MB dan oshmasligi kerak.');
+      return;
+    }
+    setUploadError(null);
+    setUploadingVideo(true);
+    setUploadProgress(0);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/upload-video');
+    xhr.setRequestHeader('X-Filename', encodeURIComponent(file.name));
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+
+    xhr.upload.onprogress = (ev) => {
+      if (ev.lengthComputable) {
+        setUploadProgress(Math.round((ev.loaded / ev.total) * 100));
+      }
+    };
+
+    xhr.onload = () => {
+      setUploadingVideo(false);
+      if (xhr.status >= 200 && xhr.status < 300) {
+        try {
+          const data = JSON.parse(xhr.responseText) as {videoUrl: string; filename?: string};
+          setMovieVideoUrl(data.videoUrl);
+          setUploadedFileName(data.filename || file.name);
+          setUploadProgress(100);
+          if (!movieTitle.trim()) {
+            const cleanTitle = file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim();
+            if (cleanTitle) setMovieTitle(cleanTitle);
+          }
+        } catch {
+          setUploadError('Server javobini o‘qishda xatolik.');
+        }
+      } else {
+        setUploadError('Video faylni yuklab bo‘lmadi.');
+      }
+    };
+
+    xhr.onerror = () => {
+      setUploadingVideo(false);
+      setUploadError('Video yuklashda tarmoq xatoligi yuz berdi.');
+    };
+
+    xhr.send(file);
   };
 
   const handleDelete = async (endpoint: string, id: string) => {
@@ -134,6 +199,9 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
           title: bookTitle,
           author: bookAuthor,
           genre: bookGenre,
+          format: bookFormat,
+          pages: Number(bookPages) || 240,
+          excerpt: bookExcerpt,
         };
       }
 
@@ -153,6 +221,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
       setMovieTitle('');
       setMovieVideoUrl('');
       setMovieDesc('');
+      resetUploadState();
       setWpTitle('');
       setProdName('');
       setProdPrice('');
@@ -164,6 +233,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
       setTrackArtist('');
       setBookTitle('');
       setBookAuthor('');
+      setBookExcerpt('');
 
       await onRefresh();
       closeModal();
@@ -305,7 +375,9 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
                 {filteredMovies.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="py-10 text-center text-stone-500">
-                      Kino topilmadi. Yangi kino kodi qo‘shing.
+                      {db.movies.length === 0
+                        ? 'Hozircha kino qo‘shilmagan. «Yangi qo‘shish» tugmasi orqali kino joylang.'
+                        : 'Qidiruv bo‘yicha kino topilmadi.'}
                     </td>
                   </tr>
                 ) : (
@@ -404,29 +476,39 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100 text-xs">
-                {filteredProducts.map((p) => (
-                  <tr key={p.id} className="hover:bg-stone-50/70">
-                    <td className="py-3 px-4 font-medium text-stone-900">{p.name}</td>
-                    <td className="py-3 px-4 text-stone-600">{p.category}</td>
-                    <td className="py-3 px-4 text-stone-600">{p.specs}</td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-stone-600">
-                      {p.stock} dona
-                    </td>
-                    <td className="py-3 px-4 text-right font-mono font-semibold tabular-nums text-stone-900">
-                      {formatSom(p.price)}
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete('products', p.id)}
-                        className="p-1.5 text-stone-400 hover:text-red-600 rounded-md cursor-pointer"
-                        aria-label="O'chirish"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                {filteredProducts.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-10 text-center text-stone-500">
+                      {db.products.length === 0
+                        ? 'Hozircha mahsulot qo‘shilmagan. «Yangi qo‘shish» tugmasidan foydalaning.'
+                        : 'Qidiruv bo‘yicha mahsulot topilmadi.'}
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredProducts.map((p) => (
+                    <tr key={p.id} className="hover:bg-stone-50/70">
+                      <td className="py-3 px-4 font-medium text-stone-900">{p.name}</td>
+                      <td className="py-3 px-4 text-stone-600">{p.category}</td>
+                      <td className="py-3 px-4 text-stone-600">{p.specs}</td>
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-stone-600">
+                        {p.stock} dona
+                      </td>
+                      <td className="py-3 px-4 text-right font-mono font-semibold tabular-nums text-stone-900">
+                        {formatSom(p.price)}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDelete('products', p.id)}
+                          className="p-1.5 text-stone-400 hover:text-red-600 rounded-md cursor-pointer"
+                          aria-label="O'chirish"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           )}
@@ -516,27 +598,37 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100 text-xs">
-                {filteredBooks.slice(startIdx, startIdx + PAGE_SIZE).map((b) => (
-                  <tr key={b.id} className="hover:bg-stone-50/70">
-                    <td className="py-3 px-4 font-medium text-stone-900">{b.title}</td>
-                    <td className="py-3 px-4 text-stone-600">{b.author}</td>
-                    <td className="py-3 px-4 text-stone-600">{b.genre}</td>
-                    <td className="py-3 px-4 text-stone-600">{b.format}</td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums text-stone-600">
-                      {b.pages}
-                    </td>
-                    <td className="py-3 px-4 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDelete('books', b.id)}
-                        className="p-1.5 text-stone-400 hover:text-red-600 rounded-md cursor-pointer"
-                        aria-label="O'chirish"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                {filteredBooks.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="py-10 text-center text-stone-500">
+                      {db.books.length === 0
+                        ? 'Hozircha kitob qo‘shilmagan. «Yangi qo‘shish» tugmasidan foydalaning.'
+                        : 'Qidiruv bo‘yicha kitob topilmadi.'}
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  filteredBooks.slice(startIdx, startIdx + PAGE_SIZE).map((b) => (
+                    <tr key={b.id} className="hover:bg-stone-50/70">
+                      <td className="py-3 px-4 font-medium text-stone-900">{b.title}</td>
+                      <td className="py-3 px-4 text-stone-600">{b.author}</td>
+                      <td className="py-3 px-4 text-stone-600">{b.genre}</td>
+                      <td className="py-3 px-4 text-stone-600">{b.format}</td>
+                      <td className="py-3 px-4 text-right font-mono tabular-nums text-stone-600">
+                        {b.pages}
+                      </td>
+                      <td className="py-3 px-4 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDelete('books', b.id)}
+                          className="p-1.5 text-stone-400 hover:text-red-600 rounded-md cursor-pointer"
+                          aria-label="O'chirish"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           )}
@@ -665,13 +757,62 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-stone-700 mb-1">
-                      Video havola (MP4, ixtiyoriy)
+                      Kinoni joylash (Video fayl yuklash · MP4 / WebM / MOV)
+                    </label>
+                    <label className="flex flex-col items-center justify-center gap-1.5 px-3 py-3 border border-dashed border-stone-300 hover:border-emerald-600 rounded-xl bg-stone-50/70 cursor-pointer transition-colors">
+                      <input
+                        type="file"
+                        accept="video/*,.mp4,.webm,.mov,.mkv"
+                        onChange={handleVideoFileChange}
+                        className="sr-only"
+                      />
+                      {uploadingVideo ? (
+                        <div className="w-full space-y-1.5 text-center">
+                          <div className="flex items-center justify-center gap-1.5 text-xs font-medium text-emerald-700">
+                            <Film className="w-4 h-4 animate-pulse" />
+                            <span>Yuklanmoqda... {uploadProgress}%</span>
+                          </div>
+                          <div className="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-emerald-600 transition-all"
+                              style={{width: `${uploadProgress}%`}}
+                            />
+                          </div>
+                        </div>
+                      ) : uploadedFileName || movieVideoUrl.startsWith('/uploads/') ? (
+                        <div className="flex items-center gap-2 text-xs text-emerald-700 font-medium">
+                          <CheckCircle2 className="w-4 h-4 shrink-0" />
+                          <span className="truncate max-w-[260px]">
+                            Joylandi: {uploadedFileName || movieVideoUrl}
+                          </span>
+                        </div>
+                      ) : (
+                        <>
+                          <Upload className="w-4 h-4 text-emerald-700" />
+                          <span className="text-xs font-medium text-stone-700">
+                            Qurilmadan kino faylini tanlang (250 MB gacha)
+                          </span>
+                        </>
+                      )}
+                    </label>
+                    {uploadError && (
+                      <p className="text-[11px] text-red-600 mt-1">{uploadError}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-700 mb-1">
+                      Yoki tayyor video havola (ixtiyoriy)
                     </label>
                     <input
-                      type="url"
-                      placeholder="https://.../movie.mp4"
+                      type="text"
+                      placeholder="https://.../movie.mp4 yoki /uploads/..."
                       value={movieVideoUrl}
-                      onChange={(e) => setMovieVideoUrl(e.target.value)}
+                      onChange={(e) => {
+                        setMovieVideoUrl(e.target.value);
+                        if (!e.target.value.startsWith('/uploads/')) {
+                          setUploadedFileName(null);
+                        }
+                      }}
                       className="w-full px-3 py-2 text-xs border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
                     />
                   </div>
@@ -823,12 +964,38 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
                     onChange={(e) => setBookAuthor(e.target.value)}
                     className="w-full px-3 py-2 text-xs border border-stone-200 rounded-lg"
                   />
-                  <input
-                    type="text"
-                    placeholder="Janr"
-                    value={bookGenre}
-                    onChange={(e) => setBookGenre(e.target.value)}
+                  <div className="grid grid-cols-2 gap-3">
+                    <input
+                      type="text"
+                      placeholder="Janr"
+                      value={bookGenre}
+                      onChange={(e) => setBookGenre(e.target.value)}
+                      className="w-full px-3 py-2 text-xs border border-stone-200 rounded-lg"
+                    />
+                    <input
+                      type="number"
+                      placeholder="Sahifalar"
+                      value={bookPages}
+                      onChange={(e) => setBookPages(e.target.value)}
+                      className="w-full px-3 py-2 text-xs border border-stone-200 rounded-lg"
+                    />
+                  </div>
+                  <select
+                    value={bookFormat}
+                    onChange={(e) =>
+                      setBookFormat(e.target.value as 'PDF / EPUB' | 'Audiokitob')
+                    }
                     className="w-full px-3 py-2 text-xs border border-stone-200 rounded-lg"
+                  >
+                    <option value="PDF / EPUB">PDF / EPUB</option>
+                    <option value="Audiokitob">Audiokitob</option>
+                  </select>
+                  <textarea
+                    rows={3}
+                    placeholder="Kitobdan parcha yoki matn (ixtiyoriy)"
+                    value={bookExcerpt}
+                    onChange={(e) => setBookExcerpt(e.target.value)}
+                    className="w-full px-3 py-2 text-xs border border-stone-200 rounded-lg resize-none"
                   />
                 </>
               )}
@@ -844,10 +1011,10 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
               </button>
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || uploadingVideo}
                 className="px-4 py-2 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg cursor-pointer disabled:opacity-60"
               >
-                {submitting ? 'Saqlanmoqda...' : 'Saqlash'}
+                {uploadingVideo ? 'Video yuklanmoqda...' : submitting ? 'Saqlanmoqda...' : 'Saqlash'}
               </button>
             </div>
           </form>

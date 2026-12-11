@@ -1,0 +1,250 @@
+{
+  "config": {
+    "botName": "Milliy SuperBot",
+    "botUsername": "@milliy_super_bot",
+    "welcomeText": "Assalomu alaykum! Milliy SuperBotga xush kelibsiz. Kino kodini yuboring yoki quyidagi xizmatlardan birini tanlang.",
+    "channelUsername": "@Parkentl1klar",
+    "requireSubscription": true,
+    "enabledModules": {
+      "kino": true,
+      "musiqa": true,
+      "media": true,
+      "kitoblar": true,
+      "dokon": true,
+      "taom": true,
+      "taksi": true,
+      "prava": true,
+      "orqaFon": true
+    },
+    "channelUrl": "https://t.me/Parkentl1klar",
+    "bgMusicEnabled": true
+  },
+  "movies": [],
+  "tracks": [
+    {
+      "id": "trk-1",
+      "title": "O‘zbekistonim",
+      "artist": "Konsta",
+      "duration": "03:18",
+      "category": "Hip-Hop / Milliy",
+      "plays": 48200,
+      "bpm": 96,
+      "notes": [
+        261.63,
+        293.66,
+        329.63,
+        392,
+        440,
+        392,
+        329.63,
+        293.66
+      ]
+    },
+    {
+      "id": "trk-2",
+      "title": "Ulug‘imsan Vatanim",
+      "artist": "Sevara Nazarkhan",
+      "duration": "04:05",
+      "category": "Klassika / Estrada",
+      "plays": 64100,
+      "bpm": 84,
+      "notes": [
+        220,
+        261.63,
+        329.63,
+        349.23,
+        329.63,
+        293.66,
+        261.63,
+        220
+      ]
+    },
+    {
+      "id": "trk-3",
+      "title": "Yor-Yor",
+      "artist": "Xamdam Sobirov",
+      "duration": "03:42",
+      "category": "Pop / Top Chart",
+      "plays": 53900,
+      "bpm": 110,
+      "notes": [
+        293.66,
+        349.23,
+        392,
+        440,
+        523.25,
+        440,
+        392,
+        349.23
+      ]
+    },
+    {
+      "id": "trk-4",
+      "title": "Tungi Toshkent",
+      "artist": "Shohruhxon",
+      "duration": "03:29",
+      "category": "Lirika",
+      "plays": 39400,
+      "bpm": 92,
+      "notes": [
+        246.94,
+        293.66,
+        369.99,
+        440,
+        369.99,
+        329.63,
+        293.66,
+        246.94
+      ]
+    }
+  ],
+  "books": [],
+  "products": [],
+  "foods": [
+    {
+      "id": "fd-1",
+      "name": "Toshkent To‘y Oshi (1 porsiya)",
+      "restaurant": "Besh Qozon Markazi",
+      "price": 58000,
+      "prepTime": "20-25 daq",
+      "description": "Qo'y go'shti, sariq sabzi, no'xat, mayiz va bedana tuxumi bilan.",
+      "imageUrl": "/src/assets/images/food_uzbek_plov_1797000494637.jpg"
+    },
+    {
+      "id": "fd-2",
+      "name": "Samarqand Tandir Somsa (4 dona)",
+      "restaurant": "Registon Somsaxona",
+      "price": 44000,
+      "prepTime": "15-20 daq",
+      "description": "Yog'li qo'y go'shti va ziravorlar bilan tandirda pishirilgan.",
+      "imageUrl": ""
+    },
+    {
+      "id": "fd-3",
+      "name": "G‘ijduvon Shashlik Seti (6 six)",
+      "restaurant": "Chorsu Grill",
+      "price": 132000,
+      "prepTime": "25-30 daq",
+      "description": "Qiyma va jaz shashlik, non va achchiq-chuchuk salati bilan.",
+      "imageUrl": ""
+    }
+  ],
+  "pravaQuestions": [
+    {
+      "id": "prv-1",
+      "signType": "stop",
+      "question": "2.5 «To‘xtamasdan harakatlanish taqiqlangan» belgisi oldida haydovchi qayerda to‘xtashi shart?",
+      "options": [
+        "Faqat piyodalar o'tish joyidan keyin",
+        "To‘xtash chizig‘i (1.12) oldida, u bo‘lmasa kesishayotgan qatnov qismi chetida",
+        "Chorrahaning markazida",
+        "To'xtamasdan sekin o'tib ketish mumkin"
+      ],
+      "correctIndex": 1,
+      "explanation": "YHQ qoidalariga ko'ra, 2.5 belgisi talabiga binoan haydovchi to'xtash chizig'i oldida, agar u bo'lmasa kesishayotgan qatnov qismi chetida to'liq to'xtashi shart."
+    },
+    {
+      "id": "prv-2",
+      "signType": "speed60",
+      "question": "Aholi punktlarida (turar joy dahalaridan tashqari) yengil avtomobillar uchun eng yuqori ruxsat etilgan tezlik necha km/soat?",
+      "options": [
+        "50 km/soat",
+        "60 km/soat",
+        "70 km/soat",
+        "80 km/soat"
+      ],
+      "correctIndex": 1,
+      "explanation": "O'zbekiston Respublikasi Yo'l harakati qoidalariga ko'ra, aholi punktlarida umumiy cheklov 60 km/soat etib belgilangan (alohida belgilar bilan 50 yoki 30 km/soatga tushirilishi mumkin)."
+    },
+    {
+      "id": "prv-3",
+      "signType": "pedestrian",
+      "question": "Tartibga solinmagan piyodalar o‘tish joyiga yaqinlashayotganda oldingi transport vositasi to‘xtasa, nima qilishingiz kerak?",
+      "options": [
+        "Signal berib yonidan tezda o‘tib ketish",
+        "Tezlikni pasaytirish va piyodalar yo‘qligiga ishonch hosil qilish uchun to‘xtash",
+        "Faqat tungi vaqtda to‘xtash",
+        "Chiroqlarni yoqib-o‘chirib ogohlantirish"
+      ],
+      "correctIndex": 1,
+      "explanation": "Agar tartibga solinmagan piyodalar o'tish joyi oldida transport vositasi sekinlashsa yoki to'xtasa, qo'shni bo'lakdagi haydovchi ham piyodalar yo'qligiga ishonch hosil qilgandan keyingina harakatni davom ettirishi shart."
+    },
+    {
+      "id": "prv-4",
+      "signType": "no_entry",
+      "question": "3.1 «Kirish taqiqlangan» belgisi qanday transport vositalariga tatbiq etilmaydi?",
+      "options": [
+        "Barcha yengil avtomobillarga",
+        "Yo'nalishli transport vositalariga (avtobus, trolleybus)",
+        "Yuk mashinalariga",
+        "Hech qanday istisno yo‘q"
+      ],
+      "correctIndex": 1,
+      "explanation": "3.1 «Kirish taqiqlangan» belgisi belgilangan yo'nalishda harakatlanuvchi jamoat transporti (yo'nalishli transport vositalari)ga tatbiq etilmaydi."
+    },
+    {
+      "id": "prv-5",
+      "signType": "priority",
+      "question": "Teng ahamiyatli yo‘llar chorrahasida haydovchi kimga yo‘l berishi shart?",
+      "options": [
+        "Chap tomondan yaqinlashayotgan transportga",
+        "O‘ng tomondan yaqinlashayotgan transport vositalariga",
+        "Faqat yuk mashinalariga",
+        "Birinchi bo‘lib signal bergan haydovchiga"
+      ],
+      "correctIndex": 1,
+      "explanation": "Teng ahamiyatli yo'llar kesishgan chorrahada relssiz transport vositasi haydovchisi o'ng tomondan yaqinlashayotgan transport vositalariga yo'l berishi shart («O'ng qo'l qoidasi»)."
+    }
+  ],
+  "orders": [
+    {
+      "id": "ORD-2401",
+      "type": "taom",
+      "title": "Toshkent To‘y Oshi × 2",
+      "customerName": "Javohir Karimov",
+      "phone": "+998 90 412 55 10",
+      "address": "Chilonzor 9-mavze, 14-uy",
+      "totalPrice": 116000,
+      "status": "yangi",
+      "createdAt": "2026-12-11T14:37:59.060Z"
+    },
+    {
+      "id": "ORD-2402",
+      "type": "taksi",
+      "title": "Komfort Taksi · Parkent -> Toshkent",
+      "customerName": "Dilnoza Alimova",
+      "phone": "+998 93 771 20 88",
+      "address": "Parkent markazi -> Buyuk Ipak Yo‘li metro",
+      "totalPrice": 85000,
+      "status": "jarayonda",
+      "createdAt": "2026-12-11T14:09:59.061Z"
+    },
+    {
+      "id": "ORD-2403",
+      "type": "dokon",
+      "title": "AirPods Pro (2-avlod, USB-C)",
+      "customerName": "Sardorbek Tursunov",
+      "phone": "+998 99 815 04 33",
+      "address": "Yunusobod 4-kvartal, 28-xonadon",
+      "totalPrice": 3150000,
+      "status": "yetkazildi",
+      "createdAt": "2026-12-11T11:51:59.061Z"
+    }
+  ],
+  "wallpapers": [
+    {
+      "id": "wp-101",
+      "code": "F-101",
+      "title": "Zumrad Parkent Tongi",
+      "category": "Minimalist",
+      "palette": [
+        "#064E3B",
+        "#0F766E",
+        "#022C22"
+      ],
+      "pattern": "waves",
+      "resolution": "4K UHD · 2160×3840",
+      "downloads": 4820
+    }
+  ]
+}

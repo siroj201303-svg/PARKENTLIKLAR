@@ -37,7 +37,13 @@ export const MoviePlayerModal: React.FC<MoviePlayerModalProps> = ({movie, onClos
   const [quality, setQuality] = useState<'1080p HD' | '720p'>('1080p HD');
   const [currentSec, setCurrentSec] = useState(0);
 
-  const hasExternalVideo = Boolean(movie.videoUrl && /^https?:\/\//i.test(movie.videoUrl));
+  const hasExternalVideo = Boolean(
+    movie.videoUrl &&
+      (/^https?:\/\//i.test(movie.videoUrl) ||
+        movie.videoUrl.startsWith('/uploads/') ||
+        movie.videoUrl.startsWith('blob:') ||
+        movie.videoUrl.startsWith('data:video/'))
+  );
 
   const storyCaptions = useMemo(
     () => [
