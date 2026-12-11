@@ -834,7 +834,7 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
                       : 'bg-stone-50 border-stone-200 text-stone-600'
                   }`}
                 >
-                  <span>Orqa fon musiqasi (past)</span>
+                  <span>Yangi Yil fon musiqasi</span>
                   <span
                     className={`w-4 h-4 rounded flex items-center justify-center ${
                       draftConfig.bgMusicEnabled

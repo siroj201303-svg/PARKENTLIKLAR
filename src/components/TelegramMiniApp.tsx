@@ -437,6 +437,7 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
   return (
     <div
       onClick={handleFirstInteraction}
+      onPointerDown={handleFirstInteraction}
       className={`relative flex flex-col h-full transition-colors ${surfaceShell}`}
     >
       {isKreativ && (
@@ -493,7 +494,7 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
             ) : (
               <VolumeX className="w-3.5 h-3.5" />
             )}
-            <span>{bgMusicActive ? 'Fon: Yoqiq' : 'Fon: Jim'}</span>
+            <span>{bgMusicActive ? 'Fon: Yangi Yil' : 'Fon: Jim'}</span>
           </button>
 
           <button
