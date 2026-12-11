@@ -40,6 +40,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
   const [movieTitle, setMovieTitle] = useState('');
   const [movieGenre, setMovieGenre] = useState('Jangari / Drama');
   const [movieYear, setMovieYear] = useState('2025');
+  const [movieVideoUrl, setMovieVideoUrl] = useState('');
   const [movieDesc, setMovieDesc] = useState('');
 
   // Wallpaper form
@@ -96,6 +97,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
           title: movieTitle,
           genre: movieGenre,
           year: Number(movieYear) || 2025,
+          videoUrl: movieVideoUrl,
           description: movieDesc,
         };
       } else if (activeFormTab === 'wallpapers') {
@@ -149,6 +151,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
 
       setMovieCode('');
       setMovieTitle('');
+      setMovieVideoUrl('');
       setMovieDesc('');
       setWpTitle('');
       setProdName('');
@@ -214,6 +217,8 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
       ? filteredMovies.length
       : tab === 'wallpapers'
       ? filteredWallpapers.length
+      : tab === 'books'
+      ? filteredBooks.length
       : 0;
   const totalPages = Math.max(1, Math.ceil(activeListLength / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
@@ -511,7 +516,7 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100 text-xs">
-                {filteredBooks.map((b) => (
+                {filteredBooks.slice(startIdx, startIdx + PAGE_SIZE).map((b) => (
                   <tr key={b.id} className="hover:bg-stone-50/70">
                     <td className="py-3 px-4 font-medium text-stone-900">{b.title}</td>
                     <td className="py-3 px-4 text-stone-600">{b.author}</td>
@@ -537,8 +542,8 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
           )}
         </div>
 
-        {/* Pagination Bar for 320+ item tabs */}
-        {(tab === 'movies' || tab === 'wallpapers') && totalPages > 1 && (
+        {/* Pagination Bar for 300+ item tabs */}
+        {(tab === 'movies' || tab === 'wallpapers' || tab === 'books') && totalPages > 1 && (
           <div className="px-4 py-3 border-t border-stone-200 bg-stone-50/60 flex items-center justify-between text-xs text-stone-600 tabular-nums">
             <span>
               Sahifa {safePage} / {totalPages} · Jami {activeListLength} ta
@@ -655,6 +660,18 @@ export const CatalogManager: React.FC<CatalogManagerProps> = ({
                       type="text"
                       value={movieGenre}
                       onChange={(e) => setMovieGenre(e.target.value)}
+                      className="w-full px-3 py-2 text-xs border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-stone-700 mb-1">
+                      Video havola (MP4, ixtiyoriy)
+                    </label>
+                    <input
+                      type="url"
+                      placeholder="https://.../movie.mp4"
+                      value={movieVideoUrl}
+                      onChange={(e) => setMovieVideoUrl(e.target.value)}
                       className="w-full px-3 py-2 text-xs border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-600"
                     />
                   </div>

@@ -101,6 +101,11 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
   const [wpLimit, setWpLimit] = useState(24);
   const [previewWallpaper, setPreviewWallpaper] = useState<WallpaperItem | null>(null);
 
+  // Books explorer
+  const [bookQuery, setBookQuery] = useState('');
+  const [bookGenreFilter, setBookGenreFilter] = useState('Barchasi');
+  const [booksLimit, setBooksLimit] = useState(24);
+
   // Music
   const [playingTrackId, setPlayingTrackId] = useState<string | null>(null);
 
@@ -325,14 +330,30 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
     });
   }, [db.wallpapers, wpQuery, wpCategory]);
 
+  const filteredBooks = useMemo(() => {
+    const q = bookQuery.trim().toLowerCase();
+    return db.books.filter((b) => {
+      const matchesGenre =
+        bookGenreFilter === 'Barchasi' ||
+        b.genre.toLowerCase().includes(bookGenreFilter.toLowerCase());
+      if (!matchesGenre) return false;
+      if (!q) return true;
+      return (
+        b.title.toLowerCase().includes(q) ||
+        b.author.toLowerCase().includes(q) ||
+        b.genre.toLowerCase().includes(q)
+      );
+    });
+  }, [db.books, bookQuery, bookGenreFilter]);
+
   const allMediaSubItems: Array<{
     key: BotModuleKey;
     title: string;
     subtitle: string;
     icon: React.ComponentType<{className?: string}>;
   }> = [
-    {key: 'kino', title: 'Kino va Seriallar', subtitle: `${db.movies.length} ta film · Kodli qidiruv`, icon: Film},
-    {key: 'orqaFon', title: 'Orqa Fonlar', subtitle: `${db.wallpapers.length} ta HD / 4K fon`, icon: ImageIcon},
+    {key: 'kino', title: 'Kino va Seriallar', subtitle: `${db.movies.length} ta film · Tomosha qilish`, icon: Film},
+    {key: 'orqaFon', title: 'Orqa Fon', subtitle: `${db.wallpapers.length} ta 4K HD fon`, icon: ImageIcon},
     {key: 'musiqa', title: 'Musiqa', subtitle: `${db.tracks.length} ta top trek`, icon: Music},
     {key: 'media', title: 'Media Yuklovchi', subtitle: 'Instagram / TikTok / YouTube', icon: Download},
     {key: 'kitoblar', title: 'Kitoblar', subtitle: `${db.books.length} ta elektron kitob`, icon: BookOpen},
@@ -755,13 +776,13 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSection('orqaFon')}
+                  onClick={() => setSection('kitoblar')}
                   className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${cardSurface}`}
                 >
                   <p className="font-mono text-lg font-bold text-emerald-500 tabular-nums">
-                    {db.wallpapers.length}+
+                    {db.books.length}+
                   </p>
-                  <p className="font-display text-xs font-semibold mt-0.5">HD Orqa fonlar</p>
+                  <p className="font-display text-xs font-semibold mt-0.5">Kitoblar</p>
                 </button>
               </div>
             </div>
@@ -933,75 +954,112 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
             </div>
           )}
 
-          {/* 320+ WALLPAPERS */}
+          {/* SINGLE / FEATURED WALLPAPER VIEW */}
           {section === 'orqaFon' && (
             <div className="space-y-3">
-              <input
-                type="text"
-                value={wpQuery}
-                onChange={(e) => {
-                  setWpQuery(e.target.value);
-                  setWpLimit(24);
-                }}
-                placeholder="Kod (F-101) yoki orqa fon nomini qidiring..."
-                className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 ${
-                  isKreativ
-                    ? 'bg-stone-900 border-stone-800 text-stone-100 placeholder:text-stone-500'
-                    : 'bg-white border-stone-200 text-stone-900'
-                }`}
-              />
-
-              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-                {WALLPAPER_CATS.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => {
-                      setWpCategory(cat);
+              {db.wallpapers.length <= 1 ? (
+                db.wallpapers[0] ? (
+                  <div className={`p-4 border rounded-2xl space-y-3 ${cardSurface}`}>
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <p className="font-mono text-[11px] text-emerald-500 font-semibold">
+                          {db.wallpapers[0].code} · {db.wallpapers[0].category}
+                        </p>
+                        <h4 className="font-display text-base font-bold mt-0.5">
+                          {db.wallpapers[0].title}
+                        </h4>
+                      </div>
+                      <span className={`font-mono text-[11px] ${mutedText}`}>
+                        {db.wallpapers[0].resolution}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewWallpaper(db.wallpapers[0])}
+                      className="w-full max-w-[240px] mx-auto block aspect-[9/16] rounded-2xl overflow-hidden border border-stone-800/50 cursor-pointer"
+                    >
+                      <WallpaperPreview wallpaper={db.wallpapers[0]} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadWallpaperPng(db.wallpapers[0])}
+                      className="w-full py-2.5 px-4 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-xl flex items-center justify-center gap-2 cursor-pointer"
+                    >
+                      <Download className="w-4 h-4" />
+                      <span>4K PNG Yuklab olish</span>
+                    </button>
+                  </div>
+                ) : null
+              ) : (
+                <>
+                  <input
+                    type="text"
+                    value={wpQuery}
+                    onChange={(e) => {
+                      setWpQuery(e.target.value);
                       setWpLimit(24);
                     }}
-                    className={`px-2.5 py-1 text-[11px] font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
-                      wpCategory === cat
-                        ? 'bg-emerald-700 text-white'
-                        : isKreativ
-                        ? 'bg-stone-900 text-stone-400 hover:text-stone-200'
-                        : 'bg-stone-200/70 text-stone-700 hover:bg-stone-200'
+                    placeholder="Kod (F-101) yoki orqa fon nomini qidiring..."
+                    className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 ${
+                      isKreativ
+                        ? 'bg-stone-900 border-stone-800 text-stone-100 placeholder:text-stone-500'
+                        : 'bg-white border-stone-200 text-stone-900'
                     }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
+                  />
 
-              <p className={`text-[11px] tabular-nums ${mutedText}`}>
-                Mavjud orqa fonlar: {filteredWallpapers.length} ta (HD / 4K)
-              </p>
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                    {WALLPAPER_CATS.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => {
+                          setWpCategory(cat);
+                          setWpLimit(24);
+                        }}
+                        className={`px-2.5 py-1 text-[11px] font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
+                          wpCategory === cat
+                            ? 'bg-emerald-700 text-white'
+                            : isKreativ
+                            ? 'bg-stone-900 text-stone-400 hover:text-stone-200'
+                            : 'bg-stone-200/70 text-stone-700 hover:bg-stone-200'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
 
-              <div className="grid grid-cols-3 gap-2.5">
-                {filteredWallpapers.slice(0, wpLimit).map((wp) => (
-                  <button
-                    key={wp.id}
-                    type="button"
-                    onClick={() => setPreviewWallpaper(wp)}
-                    className="group relative aspect-[9/16] rounded-xl overflow-hidden border border-stone-800/40 text-left cursor-pointer"
-                  >
-                    <WallpaperPreview wallpaper={wp} />
-                    <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white">
-                      <p className="font-mono text-[10px] text-emerald-300">{wp.code}</p>
-                      <p className="text-[11px] font-semibold truncate">{wp.title}</p>
-                    </div>
-                  </button>
-                ))}
-              </div>
+                  <p className={`text-[11px] tabular-nums ${mutedText}`}>
+                    Mavjud orqa fonlar: {filteredWallpapers.length} ta (HD / 4K)
+                  </p>
 
-              {filteredWallpapers.length > wpLimit && (
-                <button
-                  type="button"
-                  onClick={() => setWpLimit((n) => n + 24)}
-                  className={`w-full py-2.5 text-xs font-semibold rounded-xl border cursor-pointer ${cardSurface}`}
-                >
-                  Yana yuklash ({filteredWallpapers.length - wpLimit} ta qoldi)
-                </button>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    {filteredWallpapers.slice(0, wpLimit).map((wp) => (
+                      <button
+                        key={wp.id}
+                        type="button"
+                        onClick={() => setPreviewWallpaper(wp)}
+                        className="group relative aspect-[9/16] rounded-xl overflow-hidden border border-stone-800/40 text-left cursor-pointer"
+                      >
+                        <WallpaperPreview wallpaper={wp} />
+                        <div className="absolute inset-x-0 bottom-0 p-2 bg-gradient-to-t from-black/80 via-black/40 to-transparent text-white">
+                          <p className="font-mono text-[10px] text-emerald-300">{wp.code}</p>
+                          <p className="text-[11px] font-semibold truncate">{wp.title}</p>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+
+                  {filteredWallpapers.length > wpLimit && (
+                    <button
+                      type="button"
+                      onClick={() => setWpLimit((n) => n + 24)}
+                      className={`w-full py-2.5 text-xs font-semibold rounded-xl border cursor-pointer ${cardSurface}`}
+                    >
+                      Yana yuklash ({filteredWallpapers.length - wpLimit} ta qoldi)
+                    </button>
+                  )}
+                </>
               )}
             </div>
           )}
@@ -1145,30 +1203,92 @@ export const TelegramMiniApp: React.FC<TelegramMiniAppProps> = ({
             </div>
           )}
 
-          {/* KITOBLAR */}
+          {/* 310+ KITOBLAR */}
           {section === 'kitoblar' && (
-            <div className="space-y-2.5">
-              {db.books.map((book) => (
-                <div
-                  key={book.id}
-                  className={`p-3.5 border rounded-xl flex items-start justify-between gap-3 ${cardSurface}`}
-                >
-                  <div className="min-w-0">
-                    <p className={`text-[11px] ${mutedText}`}>
-                      {book.genre} · {book.format} · {book.pages} bet
-                    </p>
-                    <h4 className="font-display text-sm font-bold mt-0.5">{book.title}</h4>
-                    <p className={`text-xs ${mutedText}`}>{book.author}</p>
-                  </div>
+            <div className="space-y-3">
+              <input
+                type="text"
+                value={bookQuery}
+                onChange={(e) => {
+                  setBookQuery(e.target.value);
+                  setBooksLimit(24);
+                }}
+                placeholder="Kitob nomi yoki muallifni qidiring..."
+                className={`w-full px-3.5 py-2.5 text-xs border rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-600 ${
+                  isKreativ
+                    ? 'bg-stone-900 border-stone-800 text-stone-100 placeholder:text-stone-500'
+                    : 'bg-white border-stone-200 text-stone-900'
+                }`}
+              />
+
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+                {['Barchasi', 'Badiiy', 'Tarixiy', 'Biznes', 'Psixologiya', 'Ilmiy'].map((g) => (
                   <button
+                    key={g}
                     type="button"
-                    onClick={() => onReadBook(book)}
-                    className="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg shrink-0 cursor-pointer"
+                    onClick={() => {
+                      setBookGenreFilter(g);
+                      setBooksLimit(24);
+                    }}
+                    className={`px-2.5 py-1 text-[11px] font-medium rounded-md whitespace-nowrap shrink-0 cursor-pointer ${
+                      bookGenreFilter === g
+                        ? 'bg-emerald-700 text-white'
+                        : isKreativ
+                        ? 'bg-stone-900 text-stone-400 hover:text-stone-200'
+                        : 'bg-stone-200/70 text-stone-700 hover:bg-stone-200'
+                    }`}
                   >
-                    O‘qish
+                    {g}
                   </button>
+                ))}
+              </div>
+
+              <p className={`text-[11px] tabular-nums ${mutedText}`}>
+                Topildi: {filteredBooks.length} ta kitob
+              </p>
+
+              {filteredBooks.length === 0 ? (
+                <div className={`p-6 text-center border rounded-xl text-xs ${cardSurface}`}>
+                  Bu so‘rov bo‘yicha kitob topilmadi.
                 </div>
-              ))}
+              ) : (
+                <>
+                  <div className="space-y-2.5">
+                    {filteredBooks.slice(0, booksLimit).map((book) => (
+                      <div
+                        key={book.id}
+                        className={`p-3.5 border rounded-xl flex items-start justify-between gap-3 ${cardSurface}`}
+                      >
+                        <div className="min-w-0">
+                          <p className={`text-[11px] ${mutedText}`}>
+                            {book.genre} · {book.format} · {book.pages} bet
+                          </p>
+                          <h4 className="font-display text-sm font-bold mt-0.5 truncate">
+                            {book.title}
+                          </h4>
+                          <p className={`text-xs truncate ${mutedText}`}>{book.author}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onReadBook(book)}
+                          className="px-3 py-1.5 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-600 rounded-lg shrink-0 cursor-pointer"
+                        >
+                          O‘qish
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  {filteredBooks.length > booksLimit && (
+                    <button
+                      type="button"
+                      onClick={() => setBooksLimit((n) => n + 24)}
+                      className={`w-full py-2.5 text-xs font-semibold rounded-xl border cursor-pointer ${cardSurface}`}
+                    >
+                      Yana ko‘rsatish ({filteredBooks.length - booksLimit} ta qoldi)
+                    </button>
+                  )}
+                </>
+              )}
             </div>
           )}
 

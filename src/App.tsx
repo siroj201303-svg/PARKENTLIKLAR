@@ -1,7 +1,8 @@
 import {useCallback, useEffect, useState} from 'react';
-import {Film, BookOpen, Play, X} from 'lucide-react';
+import {BookOpen, X} from 'lucide-react';
 import {BotCodeExport} from './components/BotCodeExport';
 import {CatalogManager} from './components/CatalogManager';
+import {MoviePlayerModal} from './components/MoviePlayerModal';
 import {OrdersConsole} from './components/OrdersConsole';
 import {TelegramMiniApp} from './components/TelegramMiniApp';
 import {TelegramSimulator} from './components/TelegramSimulator';
@@ -107,53 +108,35 @@ export default function App() {
         />
 
         {watchingMovie && (
-          <div className="fixed inset-0 z-50 bg-stone-950/90 flex items-center justify-center p-4">
-            <div className="w-full max-w-lg bg-stone-900 text-white rounded-2xl border border-stone-800 overflow-hidden">
-              <div className="px-4 py-3 border-b border-stone-800 flex items-center justify-between">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Film className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span className="font-display text-sm font-bold truncate">
-                    {watchingMovie.title} (#{watchingMovie.code})
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setWatchingMovie(null)}
-                  className="p-1 text-stone-400 hover:text-white cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="p-6 text-center space-y-2">
-                <div className="w-12 h-12 rounded-full bg-emerald-700 flex items-center justify-center mx-auto">
-                  <Play className="w-5 h-5 text-white ml-0.5" />
-                </div>
-                <p className="text-xs text-stone-300">
-                  {watchingMovie.genre} · {watchingMovie.year} · ★ {watchingMovie.rating}
-                </p>
-                <p className="text-xs text-stone-400">{watchingMovie.description}</p>
-              </div>
-            </div>
-          </div>
+          <MoviePlayerModal movie={watchingMovie} onClose={() => setWatchingMovie(null)} />
         )}
 
         {readingBook && (
           <div className="fixed inset-0 z-50 bg-stone-950/80 flex items-center justify-center p-4">
-            <div className="w-full max-w-lg bg-white text-stone-900 rounded-2xl p-5 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <BookOpen className="w-4 h-4 text-emerald-700" />
-                  <h3 className="font-display text-sm font-bold">{readingBook.title}</h3>
+            <div className="w-full max-w-lg bg-white text-stone-900 rounded-2xl p-5 space-y-3 max-h-[85vh] flex flex-col">
+              <div className="flex items-center justify-between gap-2 shrink-0">
+                <div className="flex items-center gap-2 min-w-0">
+                  <BookOpen className="w-4 h-4 text-emerald-700 shrink-0" />
+                  <h3 className="font-display text-sm font-bold truncate">
+                    {readingBook.title} — {readingBook.author}
+                  </h3>
                 </div>
                 <button
                   type="button"
                   onClick={() => setReadingBook(null)}
-                  className="p-1 text-stone-500 cursor-pointer"
+                  className="p-1 text-stone-500 cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-sm leading-relaxed text-stone-800">{readingBook.excerpt}</p>
+              <p className="text-xs text-stone-500 shrink-0">
+                {readingBook.genre} · {readingBook.pages} bet · {readingBook.format}
+              </p>
+              <div className="overflow-y-auto bot-scroll pr-1">
+                <p className="text-sm leading-relaxed text-stone-800 whitespace-pre-line">
+                  {readingBook.excerpt}
+                </p>
+              </div>
             </div>
           </div>
         )}

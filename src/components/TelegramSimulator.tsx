@@ -4,7 +4,6 @@ import {
   Check,
   Download,
   ExternalLink,
-  Film,
   LayoutGrid,
   MessageSquare,
   Paperclip,
@@ -30,6 +29,7 @@ import {MODULE_LABELS} from '../utils/formatters';
 import {getTelegramUser} from '../utils/telegramAuth';
 import {downloadWallpaperPng} from '../utils/wallpaperCanvas';
 import {MediaPoster} from './MediaPoster';
+import {MoviePlayerModal} from './MoviePlayerModal';
 import {RoadSignSvg} from './RoadSignSvg';
 import {TelegramMiniApp} from './TelegramMiniApp';
 import {WallpaperPreview} from './WallpaperPreview';
@@ -112,7 +112,7 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
         inlineButtons: [
           {label: 'Ilovani ochish', action: 'open_miniapp'},
           {label: 'Kod 101 · Toshkent Tuni', action: 'code:101'},
-          {label: 'F-105 · Orqa fon', action: 'wp:F-105'},
+          {label: 'F-101 · Orqa fon', action: 'wp:F-101'},
         ],
       },
     ];
@@ -207,7 +207,7 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
         wallpaper: foundWp,
         inlineButtons: [
           {label: 'PNG Yuklab olish', action: `dl_wp:${foundWp.id}`},
-          {label: 'Barcha fonlar (320+)', action: 'open_miniapp'},
+          {label: 'Ilovada ochish', action: 'open_miniapp'},
         ],
       });
       return;
@@ -259,10 +259,24 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
       return;
     }
 
+    const foundBook = db.books.find(
+      (b) => b.title.toLowerCase().includes(lower) || b.author.toLowerCase().includes(lower)
+    );
+    if (foundBook) {
+      pushMessage({
+        id: `b-${Date.now() + 1}`,
+        sender: 'bot',
+        text: `📚 ${foundBook.title} — ${foundBook.author}\n${foundBook.genre} · ${foundBook.pages} bet\n\n${foundBook.excerpt.slice(0, 180)}...`,
+        time: nowTime(),
+        inlineButtons: [{label: 'Kitoblarni ochish', action: 'open_miniapp'}],
+      });
+      return;
+    }
+
     pushMessage({
       id: `b-${Date.now() + 1}`,
       sender: 'bot',
-      text: `"${text}" bo‘yicha natija topilmadi. Kino kodini (101–425), orqa fon kodini (F-101–F-420), qo‘shiq nomini yoki havolani yuboring.`,
+      text: `"${text}" bo‘yicha natija topilmadi. Kino kodini (101–425), kitob nomini, orqa fon kodini (F-101) yoki qo‘shiq nomini yuboring.`,
       time: nowTime(),
       inlineButtons: [{label: 'Ilovani ochish', action: 'open_miniapp'}],
     });
@@ -671,7 +685,7 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
               <span className="text-xs text-stone-500">1-bosishda test</span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {['/start', '101', '245', '410', 'F-105', 'Konsta', 'https://tiktok.com/@demo'].map(
+              {['/start', '101', '245', '410', 'F-101', 'O‘tkan kunlar', 'Konsta', 'https://tiktok.com/@demo'].map(
                 (cmd) => (
                   <button
                     key={cmd}
@@ -851,51 +865,7 @@ export const TelegramSimulator: React.FC<TelegramSimulatorProps> = ({
 
       {/* Movie Player Modal */}
       {watchingMovie && (
-        <div
-          className="fixed inset-0 z-50 bg-stone-950/80 backdrop-blur-sm flex items-center justify-center p-4"
-          role="dialog"
-          aria-modal="true"
-        >
-          <div className="w-full max-w-2xl bg-stone-900 text-white rounded-2xl border border-stone-800 overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-stone-800 flex items-center justify-between">
-              <div className="flex items-center gap-2 min-w-0">
-                <Film className="w-4 h-4 text-emerald-400 shrink-0" />
-                <h3 className="font-display text-sm font-bold truncate">
-                  {watchingMovie.title} (Kod: {watchingMovie.code})
-                </h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setWatchingMovie(null)}
-                className="p-1.5 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-white cursor-pointer"
-                aria-label="Yopish"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="relative aspect-video bg-stone-950 flex items-center justify-center overflow-hidden">
-              {watchingMovie.posterUrl && (
-                <img
-                  src={watchingMovie.posterUrl}
-                  alt={watchingMovie.title}
-                  referrerPolicy="no-referrer"
-                  className="absolute inset-0 w-full h-full object-cover opacity-35"
-                />
-              )}
-              <div className="relative z-10 text-center p-6 max-w-md space-y-3">
-                <div className="w-14 h-14 rounded-full bg-emerald-700 flex items-center justify-center mx-auto">
-                  <Play className="w-6 h-6 text-white ml-0.5" />
-                </div>
-                <p className="font-display text-lg font-bold">{watchingMovie.title}</p>
-                <p className="text-xs text-stone-300 leading-relaxed">
-                  {watchingMovie.language} · {watchingMovie.duration} · ★ {watchingMovie.rating}
-                </p>
-                <p className="text-xs text-stone-400">{watchingMovie.description}</p>
-              </div>
-            </div>
-          </div>
-        </div>
+        <MoviePlayerModal movie={watchingMovie} onClose={() => setWatchingMovie(null)} />
       )}
 
       {/* Book Reader Modal */}

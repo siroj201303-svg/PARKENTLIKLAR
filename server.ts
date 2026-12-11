@@ -154,55 +154,169 @@ function buildMovieCatalog(): MovieItem[] {
 }
 
 function buildWallpaperCatalog(): WallpaperItem[] {
-  const categories: WallpaperItem['category'][] = [
-    'Minimalist',
-    'Tabiat',
-    'Kosmika',
-    'Abstrakt',
-    'Shahar',
+  return [
+    {
+      id: 'wp-101',
+      code: 'F-101',
+      title: 'Zumrad Parkent Tongi',
+      category: 'Minimalist',
+      palette: ['#064E3B', '#0F766E', '#022C22'],
+      pattern: 'waves',
+      resolution: '4K UHD · 2160×3840',
+      downloads: 4820,
+    },
   ];
-  const patterns: WallpaperPattern[] = ['waves', 'orbs', 'peaks', 'rings', 'grid'];
-  const palettes: Array<[string, string, string]> = [
-    ['#064E3B', '#0F766E', '#022C22'],
-    ['#0F172A', '#1E293B', '#0F766E'],
-    ['#18181B', '#3F3F46', '#047857'],
-    ['#1E1B4B', '#312E81', '#0F172A'],
-    ['#27272A', '#52525B', '#18181B'],
-    ['#0C4A6E', '#0369A1', '#0F172A'],
-    ['#3B0764', '#581C87', '#0F172A'],
-    ['#431407', '#9A3412', '#1C1917'],
-    ['#065F46', '#059669', '#064E3B'],
-    ['#134E4A', '#0D9488', '#042F2E'],
-  ];
-  const adjs = [
-    'Tungi', 'Tonggi', 'Zumrad', 'Kuzgi', 'Moviy', 'Qorong‘i', 'Sokin', 'Yorqin',
-    'Toshkent', 'Registon', 'Chimyon', 'Orol', 'Samoviy', 'Kristall', 'Nursiz', 'Oltin',
-  ];
-  const nouns = [
-    'Gorizont', 'To‘lqin', 'Zarracha', 'Qoya', 'Yulduzlar', 'Siluet', 'Geometriya',
-    'Tuman', 'Soyalar', 'Nur', 'Tekislik', 'Orbita', 'Chiziqlar', 'Manzara',
+}
+
+function buildBookCatalog(): BookItem[] {
+  const featured: BookItem[] = [
+    {
+      id: 'bk-1',
+      title: 'O‘tkan kunlar',
+      author: 'Abdulla Qodiriy',
+      genre: 'Tarixiy roman',
+      pages: 384,
+      format: 'PDF / EPUB',
+      excerpt:
+        "1264-inchi hijriy, dalv oyining o‘n yettinchisi, qishki kunlarning biri, quyosh botqan, tevarakdan shom azoni eshitiladir... Marg‘ilonning mashhur boylaridan Mirzakarim qutidorning mehmonxonasida Otabek va Rahmat suhbatlashib o‘tirar edilar.",
+    },
+    {
+      id: 'bk-2',
+      title: 'Atom odatlar',
+      author: 'Jeyms Klir',
+      genre: 'Shaxsiy rivojlanish',
+      pages: 312,
+      format: 'PDF / EPUB',
+      excerpt:
+        "Har kuni atigi 1 foizga yaxshilanish bir yil davomida 37 barobar o‘sishni beradi. Kichik odatlar bir zumda natija bermagandek tuyulsa-da, vaqt o‘tishi bilan ulkan farq yaratadi.",
+    },
+    {
+      id: 'bk-3',
+      title: 'Mehrobdan chayon',
+      author: 'Abdulla Qodiriy',
+      genre: 'Klassik adabiyot',
+      pages: 296,
+      format: 'Audiokitob',
+      excerpt:
+        "Anvar va Ra’no o‘rtasidagi samimiy tuyg‘ular, Qo‘qon xonligi davridagi ijtimoiy hayot va adolat uchun kurash badiiy mahorat bilan tasvirlangan.",
+    },
+    {
+      id: 'bk-4',
+      title: 'Sariq devni minib',
+      author: 'Xudoyberdi To‘xtaboyev',
+      genre: 'Badiiy adabiyot',
+      pages: 264,
+      format: 'PDF / EPUB',
+      excerpt:
+        "Sehrli qalpoqchani topib olgan Hoshimjonning quvnoq va ibratli sarguzashtlari, mehnatsevarlik va halollik haqidagi sevimli asar.",
+    },
+    {
+      id: 'bk-5',
+      title: 'Yulduzli tunlar',
+      author: 'Pirimqul Qodirov',
+      genre: 'Tarixiy roman',
+      pages: 468,
+      format: 'PDF / EPUB',
+      excerpt:
+        "Zahiriddin Muhammad Bobur hayoti, ijodi va murakkab tarixiy davr voqealari teran badiiy mahorat bilan yoritilgan.",
+    },
+    {
+      id: 'bk-6',
+      title: 'Boy ota, kambag‘al ota',
+      author: 'Robert Kiyosaki',
+      genre: 'Biznes va Moliya',
+      pages: 288,
+      format: 'Audiokitob',
+      excerpt:
+        "Moliyaviy savodxonlik, aktiv va passivlar o‘rtasidagi farq hamda mustaqil fikrlashni shakllantirish bo‘yicha mashhur qo‘llanma.",
+    },
+    {
+      id: 'bk-7',
+      title: 'Ikki eshik orasi',
+      author: 'O‘tkir Hoshimov',
+      genre: 'Badiiy adabiyot',
+      pages: 440,
+      format: 'PDF / EPUB',
+      excerpt:
+        "Inson taqdiri, sadoqat, urush yillaridagi mashaqqatlar va mehr-oqibat haqida o‘lmas milliy roman.",
+    },
+    {
+      id: 'bk-8',
+      title: 'Alkimyogar',
+      author: 'Paulo Koelo',
+      genre: 'Psixologiya',
+      pages: 208,
+      format: 'PDF / EPUB',
+      excerpt:
+        "O‘z orzusini izlab yo‘lga chiqqan cho‘pon Santyagoning falsafiy safari va qalb sadosiga quloq tutish san’ati.",
+    },
+    {
+      id: 'bk-9',
+      title: 'Dunyoning ishlari',
+      author: 'O‘tkir Hoshimov',
+      genre: 'Badiiy adabiyot',
+      pages: 252,
+      format: 'Audiokitob',
+      excerpt:
+        "Onajonlarimiz mehri, bolalik xotiralari va hayotning nozik hikmatlaridan iborat samimiy qissa.",
+    },
+    {
+      id: 'bk-10',
+      title: 'Fikrlash san’ati',
+      author: 'Rolf Dobelli',
+      genre: 'Psixologiya',
+      pages: 336,
+      format: 'PDF / EPUB',
+      excerpt:
+        "Kundalik hayotda qaror qabul qilishda yo‘l qo‘yiladigan mantiqiy xatolar va ulardan qochish usullari.",
+    },
   ];
 
-  const items: WallpaperItem[] = [];
-  for (let i = 1; i <= 320; i++) {
-    const code = `F-${100 + i}`;
-    const cat = categories[i % categories.length];
-    const pattern = patterns[(i * 3) % patterns.length];
-    const palette = palettes[(i * 5) % palettes.length];
-    const adj = adjs[(i * 7) % adjs.length];
-    const noun = nouns[(i * 11) % nouns.length];
-    items.push({
-      id: `wp-${100 + i}`,
-      code,
-      title: `${adj} ${noun}`,
-      category: cat,
-      palette,
-      pattern,
-      resolution: i % 3 === 0 ? '4K UHD · 2160×3840' : 'Full HD · 1080×1920',
-      downloads: 420 + ((i * 193) % 18500),
+  const authors = [
+    'Chingiz Aytmatov', 'Erkin Vohidov', 'Abdulla Oripov', 'Oybek', 'Said Ahmad',
+    'Tohir Malik', 'Deil Karnegi', 'Brayan Treysi', 'Stiven Kovi', 'Martin Iden',
+    'Alisher Navoiy', 'G‘afur G‘ulom', 'Muhammad Yusuf', 'Napoleon Xill', 'Kal Nyuport',
+    'Yuval Noy Xarari', 'Odil Yoqubov', 'Asqad Muxtor', 'Mirmuhsin', 'Xurshid Davron',
+  ];
+  const titlesA = [
+    'Tafakkur', 'Muvaffaqiyat', 'Hayot', 'Tarix', 'Sirlar', 'Ilm', 'Ufq', 'Ziyo',
+    'Qalb', 'Intizom', 'Hikmat', 'Sayohat', 'Karvon', 'Yulduz', 'Tong', 'Meros',
+    'Ishonch', 'Baxt', 'Vaqt', 'Kuch',
+  ];
+  const titlesB = [
+    'Kaliti', 'Sabog‘i', 'Yo‘llari', 'Darslari', 'Sahifalari', 'Qonunlari', 'Siri',
+    'Manzili', 'Xazinasi', 'Falsafasi', 'Qissasi', 'Risolasi', 'Mezoni', 'Ustunlari',
+  ];
+  const genres = [
+    'Badiiy adabiyot',
+    'Tarixiy roman',
+    'Biznes va Moliya',
+    'Psixologiya',
+    'Shaxsiy rivojlanish',
+    'Ilmiy-ommabop',
+  ];
+
+  const extra: BookItem[] = [];
+  for (let i = 11; i <= 310; i++) {
+    const a = titlesA[(i * 7) % titlesA.length];
+    const b = titlesB[(i * 11) % titlesB.length];
+    const author = authors[(i * 5) % authors.length];
+    const genre = genres[i % genres.length];
+    const pages = 148 + ((i * 19) % 360);
+    const format: BookItem['format'] = i % 4 === 0 ? 'Audiokitob' : 'PDF / EPUB';
+    const edition = Math.floor((i - 1) / 30) + 1;
+    extra.push({
+      id: `bk-${i}`,
+      title: `${a} ${b}${edition > 1 ? ` (${edition}-kitob)` : ''}`,
+      author,
+      genre,
+      pages,
+      format,
+      excerpt: `"${a} ${b}" — ${author} qalamiga mansub ${genre.toLowerCase()} yo‘nalishidagi asar (${pages} bet). Unda insonning o‘z ustida ishlashi, hayotiy qarorlari va ma’naviy yuksalishi haqida qiziqarli fikrlar hamda amaliy misollar keltirilgan.\n\nAsosiy bo‘limda muallif kundalik intizom, bilim olish madaniyati va jamiyatdagi o‘zaro hurmat qadriyatlarini ravon tilda yoritib beradi.`,
     });
   }
-  return items;
+
+  return [...featured, ...extra];
 }
 
 function createInitialDb(): BotDatabase {
@@ -272,38 +386,7 @@ function createInitialDb(): BotDatabase {
         notes: [246.94, 293.66, 369.99, 440.0, 369.99, 329.63, 293.66, 246.94],
       },
     ],
-    books: [
-      {
-        id: 'bk-1',
-        title: 'O‘tkan kunlar',
-        author: 'Abdulla Qodiriy',
-        genre: 'Tarixiy roman',
-        pages: 384,
-        format: 'PDF / EPUB',
-        excerpt:
-          "1264-inchi hijriy, dalv oyining o'n yettinchisi, qishki kunlarning biri, quyosh botqan, tevarakdan shom azoni eshitiladir... Marg'ilonning mashhur boylaridan Mirzakarim qutidorning mehmonxonasida Otabek va Rahmat suhbatlashib o'tirar edilar.",
-      },
-      {
-        id: 'bk-2',
-        title: 'Atom odatlar',
-        author: 'Jeyms Klir',
-        genre: 'Shaxsiy rivojlanish',
-        pages: 312,
-        format: 'PDF / EPUB',
-        excerpt:
-          "Har kuni atigi 1 foizga yaxshilanish bir yil davomida 37 barobar o'sishni beradi. Kichik odatlar bir zumda natija bermagandek tuyulsa-da, vaqt o'tishi bilan ulkan farq yaratadi.",
-      },
-      {
-        id: 'bk-3',
-        title: 'Mehrobdan chayon',
-        author: 'Abdulla Qodiriy',
-        genre: 'Klassik adabiyot',
-        pages: 296,
-        format: 'Audiokitob',
-        excerpt:
-          "Anvar va Ra'no o'rtasidagi samimiy tuyg'ular, Qo'qon xonligi davridagi ijtimoiy hayot va adolat uchun kurash badiiy mahorat bilan tasvirlangan.",
-      },
-    ],
+    books: buildBookCatalog(),
     products: [
       {
         id: 'prd-1',
@@ -495,8 +578,15 @@ function loadDb(): BotDatabase {
     const parsed = JSON.parse(raw) as BotDatabase;
     let upgraded = false;
 
-    if (!Array.isArray(parsed.wallpapers) || parsed.wallpapers.length < 300) {
+    if (!Array.isArray(parsed.wallpapers) || parsed.wallpapers.length === 0 || parsed.wallpapers.length > 5) {
       parsed.wallpapers = buildWallpaperCatalog();
+      upgraded = true;
+    }
+    if (!Array.isArray(parsed.books) || parsed.books.length < 300) {
+      const existingBookIds = new Set((parsed.books || []).map((b) => b.id));
+      const fullBooks = buildBookCatalog();
+      const missingBooks = fullBooks.filter((b) => !existingBookIds.has(b.id));
+      parsed.books = [...(parsed.books || []), ...missingBooks];
       upgraded = true;
     }
     if (!Array.isArray(parsed.movies) || parsed.movies.length < 300) {
@@ -641,7 +731,7 @@ async function handleRealTelegramUpdate(token: string, update: Record<string, un
       {text: '🎬 Kino 102', callback_data: 'movie:102'},
     ]);
     rows.push([
-      {text: '🖼 Orqa fon F-105', callback_data: 'wp:F-105'},
+      {text: '🖼 Orqa fon F-101', callback_data: 'wp:F-101'},
       {text: '🎵 Top Musiqalar', callback_data: 'music:list'},
     ]);
     rows.push([{text: '🚦 Prava test savoli', callback_data: 'prava:0'}]);
@@ -729,7 +819,7 @@ async function handleRealTelegramUpdate(token: string, update: Record<string, un
   if (text === '/start') {
     await tgApi(token, 'sendMessage', {
       chat_id: chatId,
-      text: `${db.config.welcomeText}\n\nBazada ${db.movies.length} ta kino kodi (101–425) va ${db.wallpapers.length} ta orqa fon mavjud.`,
+      text: `${db.config.welcomeText}\n\nBazada ${db.movies.length} ta kino kodi (101–425), ${db.books.length} ta kitob va ${db.wallpapers.length} ta HD orqa fon mavjud.`,
       reply_markup: {inline_keyboard: mainInlineKeyboard()},
     });
     return;
@@ -768,6 +858,17 @@ async function handleRealTelegramUpdate(token: string, update: Record<string, un
     return;
   }
 
+  const book = db.books.find(
+    (b) => b.title.toLowerCase().includes(lower) || b.author.toLowerCase().includes(lower)
+  );
+  if (book) {
+    await tgApi(token, 'sendMessage', {
+      chat_id: chatId,
+      text: `📚 ${book.title}\nMuallif: ${book.author} · ${book.genre}\n${book.format} · ${book.pages} bet\n\n${book.excerpt}`,
+    });
+    return;
+  }
+
   if (lower.startsWith('http://') || lower.startsWith('https://')) {
     await tgApi(token, 'sendMessage', {
       chat_id: chatId,
@@ -778,7 +879,7 @@ async function handleRealTelegramUpdate(token: string, update: Record<string, un
 
   await tgApi(token, 'sendMessage', {
     chat_id: chatId,
-    text: `Kino kodini (101–425), orqa fon kodini (F-101–F-420), qo‘shiq nomini yoki Instagram/TikTok/YouTube havolasini yuboring.`,
+    text: `Kino kodini (101–425), kitob nomini, orqa fon kodini (F-101), qo‘shiq nomini yoki Instagram/TikTok/YouTube havolasini yuboring.`,
     reply_markup: {inline_keyboard: mainInlineKeyboard()},
   });
 }
@@ -932,6 +1033,7 @@ async function createServer() {
       duration: body.duration?.trim() || '1 soat 45 daq',
       language: body.language?.trim() || "O'zbek tilida",
       posterUrl: body.posterUrl?.trim() || '',
+      videoUrl: body.videoUrl?.trim() || '',
       description: body.description?.trim() || "Bot katalogiga qo'shilgan film.",
       views: 1,
     };

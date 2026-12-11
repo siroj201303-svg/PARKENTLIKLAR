@@ -36,6 +36,7 @@ export interface MovieItem {
   duration: string;
   language: string;
   posterUrl: string;
+  videoUrl?: string;
   description: string;
   views: number;
 }
